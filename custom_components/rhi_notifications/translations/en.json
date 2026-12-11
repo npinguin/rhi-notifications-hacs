@@ -126,12 +126,100 @@
   "options": {
     "step": {
       "init": {
-        "title": "Notifications dashboard card",
-        "description": "Optional inbox card; incident tracking continues when disabled.",
+        "title": "Notifications settings",
+        "menu_options": {
+          "rule_pick": "Notification rules",
+          "profile": "Delivery profile",
+          "channel_pick": "Channels",
+          "defaults": "Default destinations",
+          "expert_pick": "Expert YAML",
+          "dashboard": "Dashboard card"
+        }
+      },
+      "dashboard": {
+        "title": "Dashboard card",
         "data": {
           "enable_ux": "Enable bundled dashboard card"
         }
+      },
+      "rule_pick": {
+        "title": "Notification rules",
+        "data": {
+          "object": "Rule"
+        }
+      },
+      "source": {
+        "title": "Event",
+        "data": {
+          "source": "Event source"
+        }
+      },
+      "rule_edit": {
+        "title": "Notification rule",
+        "data": {
+          "severity": "Priority",
+          "endpoints": "Destinations",
+          "inherit_endpoints": "Use default destinations",
+          "enabled": "Enabled",
+          "delete": "Delete this rule"
+        }
+      },
+      "profile": {
+        "title": "Delivery profile",
+        "data": {
+          "enabled": "External delivery enabled",
+          "profile": "Profile"
+        }
+      },
+      "channel_pick": {
+        "title": "Channels",
+        "data": {
+          "object": "Channel"
+        }
+      },
+      "channel": {
+        "title": "Channel authorization",
+        "data": {
+          "enabled": "Allow delivery"
+        }
+      },
+      "defaults": {
+        "title": "Default destinations",
+        "data": {
+          "endpoint_ids": "Destinations"
+        }
+      },
+      "expert_pick": {
+        "title": "Expert YAML",
+        "data": {
+          "object": "Configuration object"
+        }
+      },
+      "yaml": {
+        "title": "Edit YAML",
+        "data": {
+          "yaml_text": "YAML"
+        }
+      },
+      "review": {
+        "title": "Review change",
+        "description": "Before:\n```yaml\n{before}\n```\nAfter:\n```yaml\n{after}\n```",
+        "data": {
+          "confirm": "Apply change"
+        }
       }
+    },
+    "error": {
+      "invalid_configuration": "Invalid or unavailable configuration. Check the selected values."
+    },
+    "abort": {
+      "configuration_changed": "Configuration or source availability changed. Reopen settings.",
+      "verification_pending": "Save outcome could not be verified. Reopen settings before retrying.",
+      "configuration_saved": "Configuration saved and verified.",
+      "review_cancelled": "No changes made.",
+      "no_sources": "No qualified event sources.",
+      "no_channels": "No notification channels.",
+      "no_changes": "No changes."
     }
   }
 }

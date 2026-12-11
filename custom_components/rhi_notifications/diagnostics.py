@@ -8,7 +8,11 @@ async def async_get_config_entry_diagnostics(hass, entry):
         lambda: json.loads(Path(__file__).with_name("manifest.json").read_text())["version"])
     from .frontend import ux_diagnostics
     health=entry.runtime_data.status()
+    reasons={}
+    for issue in entry.runtime_data.publisher_diagnostics():
+        reason=issue["reason"]
+        reasons[reason]=reasons.get(reason,0)+1
     return {"ux": ux_diagnostics(hass, entry), "identity":{"domain":"rhi_notifications","version":version},
-            "health":health,"configuration":{"mode":"pilot"},
+            "health":health,"publisher_rejections":reasons,"configuration":{"mode":"pilot"},
             "build_handoff":{"foundation_required":False},
             "execution":{"external_delivery":health["external_delivery"]},"publication":{"contract":"candidate_v1","cutover_ready":False}}

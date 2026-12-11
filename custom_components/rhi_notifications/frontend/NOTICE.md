@@ -1,2 +1,9 @@
-Private engineering UX candidate. Includes pinned RHI UX Core 1.6.6 under GPL-3.0-only; original license retained. Public release requires frontend source/licensing review and protected backend separation. No new license grant to domain-owned code.
-Original owner-controlled, AI-assisted `notifications-hero.webp` is bundled with the optional UX and served locally; no external image provider is required.
+Robotix Notifications bundled frontend: GPL-3.0-only, including pinned RHI UX Core 1.6.7.
+The owner-authorized presentation grant, exact shared Core revision,
+reproduction instructions and corresponding source are recorded in
+frontend/CORRESPONDING_SOURCE_NOTICE.md. Original upstream license and
+third-party terms remain unchanged. Owner-controlled, AI-assisted
+`notifications-hero.webp` is bundled locally; final Premium visual acceptance
+remains subject to the actual approved asset and target HA review.
+The separately loaded protected backend and HA adapters are outside the
+frontend grant. No HACS release or Wessels field acceptance is implied.

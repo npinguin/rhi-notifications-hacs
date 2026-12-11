@@ -1,0 +1,102 @@
+{
+  "title": "Robotix Notifications",
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres de notification",
+        "menu_options": {
+          "rule_pick": "Règles de notification",
+          "profile": "Profil de notification",
+          "channel_pick": "Canaux",
+          "defaults": "Destinations par défaut",
+          "expert_pick": "YAML expert",
+          "dashboard": "Carte du tableau de bord"
+        }
+      },
+      "dashboard": {
+        "title": "Carte du tableau de bord",
+        "data": {
+          "enable_ux": "Activer la carte intégrée"
+        }
+      },
+      "rule_pick": {
+        "title": "Règles de notification",
+        "data": {
+          "object": "Règle"
+        }
+      },
+      "source": {
+        "title": "Événement",
+        "data": {
+          "source": "Source d’événement"
+        }
+      },
+      "rule_edit": {
+        "title": "Règle de notification",
+        "data": {
+          "severity": "Priorité",
+          "endpoints": "Destinations",
+          "inherit_endpoints": "Utiliser les destinations par défaut",
+          "enabled": "Activée",
+          "delete": "Supprimer cette règle"
+        }
+      },
+      "profile": {
+        "title": "Profil de notification",
+        "data": {
+          "enabled": "Activer les notifications externes",
+          "profile": "Profil"
+        }
+      },
+      "channel_pick": {
+        "title": "Canaux",
+        "data": {
+          "object": "Canal"
+        }
+      },
+      "channel": {
+        "title": "Autorisation du canal",
+        "data": {
+          "enabled": "Autoriser les notifications"
+        }
+      },
+      "defaults": {
+        "title": "Destinations par défaut",
+        "data": {
+          "endpoint_ids": "Destinations"
+        }
+      },
+      "expert_pick": {
+        "title": "YAML expert",
+        "data": {
+          "object": "Objet de configuration"
+        }
+      },
+      "yaml": {
+        "title": "Modifier le YAML",
+        "data": {
+          "yaml_text": "YAML"
+        }
+      },
+      "review": {
+        "title": "Vérifier la modification",
+        "description": "Avant :\n```yaml\n{before}\n```\nAprès :\n```yaml\n{after}\n```",
+        "data": {
+          "confirm": "Appliquer la modification"
+        }
+      }
+    },
+    "error": {
+      "invalid_configuration": "Configuration invalide ou indisponible. Vérifiez la sélection."
+    },
+    "abort": {
+      "configuration_changed": "La configuration ou la disponibilité des sources a changé. Rouvrez les paramètres.",
+      "verification_pending": "Enregistrement non vérifié. Rouvrez les paramètres avant de réessayer.",
+      "configuration_saved": "Configuration enregistrée et vérifiée.",
+      "review_cancelled": "Aucune modification effectuée.",
+      "no_sources": "Aucune source d’événement qualifiée.",
+      "no_channels": "Aucun canal de notification.",
+      "no_changes": "Aucune modification."
+    }
+  }
+}

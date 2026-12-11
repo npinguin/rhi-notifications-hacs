@@ -18,6 +18,8 @@ UX_OPTION = OPTION
 _LOGGER = logging.getLogger(__name__)
 RESOURCE = "/rhi_notifications/frontend/notifications-card.js"
 HERO_RESOURCE = "/rhi_notifications/frontend/notifications-hero.webp"
+HERO_FILES = {"inbox": "notifications-hero.webp", "events": "notifications-events.webp",
+              "history": "notifications-history.webp", "settings": "notifications-settings.webp"}
 
 
 class NotificationsCardView(HomeAssistantView):
@@ -48,10 +50,13 @@ class NotificationsCardView(HomeAssistantView):
 
 
 class NotificationsHeroView(NotificationsCardView):
-    """Serve locally bundled artwork with the same optional UX lifecycle."""
-    url = HERO_RESOURCE
-    name = "rhi_notifications:frontend:hero"
+    """Serve a page-specific image through the existing optional UX lifecycle."""
     content_type = "image/webp"
+
+    def __init__(self, hass, payload, version, key):
+        super().__init__(hass, payload, version)
+        self.url = "/rhi_notifications/frontend/" + HERO_FILES[key]
+        self.name = "rhi_notifications:frontend:hero:" + key
 
 
 async def async_register_frontend(hass):
@@ -62,13 +67,15 @@ async def async_register_frontend(hass):
     def load():
         root = Path(__file__).parent
         return ((root / "frontend" / "notifications-card.js").read_bytes(),
-                (root / "frontend" / "notifications-hero.webp").read_bytes(),
+                {key: (root / "frontend" / filename).read_bytes() for key, filename in HERO_FILES.items()},
                 json.loads((root / "manifest.json").read_text())["version"])
 
-    payload, hero, version = await hass.async_add_executor_job(load)
-    hass.data[f"{DOMAIN}_ux_transport"] = {"version": version, "verified": bool(payload and hero), "file_count": 2}
+    payload, images, version = await hass.async_add_executor_job(load)
+    hass.data[f"{DOMAIN}_ux_transport"] = {"version": version, "verified": bool(payload) and all(images.values()),
+                                          "file_count": 1 + len(images)}
     hass.http.register_view(NotificationsCardView(hass, payload, version))
-    hass.http.register_view(NotificationsHeroView(hass, hero, version))
+    for key in HERO_FILES:
+        hass.http.register_view(NotificationsHeroView(hass, images[key], version, key))
 
 
 def ux_diagnostics(hass, entry):

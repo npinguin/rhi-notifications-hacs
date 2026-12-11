@@ -59,6 +59,21 @@ get_incidents:
     asset_ids:
       selector:
         object: {}
+    hours:
+      selector:
+        number:
+          min: 1
+          max: 720
+          mode: box
+    include_active:
+      selector:
+        boolean: {}
+    filter_owner:
+      selector:
+        text: {}
+    endpoint_id:
+      selector:
+        text: {}
 get_events:
   fields:
     hours:

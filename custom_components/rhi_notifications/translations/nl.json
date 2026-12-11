@@ -1,0 +1,102 @@
+{
+  "title": "Robotix Notifications",
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meldingsinstellingen",
+        "menu_options": {
+          "rule_pick": "Meldingsregels",
+          "profile": "Meldingsprofiel",
+          "channel_pick": "Kanalen",
+          "defaults": "Standaardbestemmingen",
+          "expert_pick": "Expert YAML",
+          "dashboard": "Dashboardkaart"
+        }
+      },
+      "dashboard": {
+        "title": "Dashboardkaart",
+        "data": {
+          "enable_ux": "Dashboardkaart inschakelen"
+        }
+      },
+      "rule_pick": {
+        "title": "Meldingsregels",
+        "data": {
+          "object": "Regel"
+        }
+      },
+      "source": {
+        "title": "Gebeurtenis",
+        "data": {
+          "source": "Gebeurtenisbron"
+        }
+      },
+      "rule_edit": {
+        "title": "Meldingsregel",
+        "data": {
+          "severity": "Prioriteit",
+          "endpoints": "Bestemmingen",
+          "inherit_endpoints": "Standaardbestemmingen gebruiken",
+          "enabled": "Ingeschakeld",
+          "delete": "Deze regel verwijderen"
+        }
+      },
+      "profile": {
+        "title": "Meldingsprofiel",
+        "data": {
+          "enabled": "Externe meldingen inschakelen",
+          "profile": "Profiel"
+        }
+      },
+      "channel_pick": {
+        "title": "Kanalen",
+        "data": {
+          "object": "Kanaal"
+        }
+      },
+      "channel": {
+        "title": "Kanaaltoestemming",
+        "data": {
+          "enabled": "Meldingen toestaan"
+        }
+      },
+      "defaults": {
+        "title": "Standaardbestemmingen",
+        "data": {
+          "endpoint_ids": "Bestemmingen"
+        }
+      },
+      "expert_pick": {
+        "title": "Expert YAML",
+        "data": {
+          "object": "Configuratieobject"
+        }
+      },
+      "yaml": {
+        "title": "YAML bewerken",
+        "data": {
+          "yaml_text": "YAML"
+        }
+      },
+      "review": {
+        "title": "Wijziging nakijken",
+        "description": "Voor:\n```yaml\n{before}\n```\nNa:\n```yaml\n{after}\n```",
+        "data": {
+          "confirm": "Wijziging toepassen"
+        }
+      }
+    },
+    "error": {
+      "invalid_configuration": "Ongeldige of niet-beschikbare configuratie. Controleer de selectie."
+    },
+    "abort": {
+      "configuration_changed": "Configuratie of bronbeschikbaarheid gewijzigd. Open de instellingen opnieuw.",
+      "verification_pending": "Opslag kon niet worden geverifieerd. Open de instellingen opnieuw vóór een nieuwe poging.",
+      "configuration_saved": "Configuratie opgeslagen en geverifieerd.",
+      "review_cancelled": "Geen wijzigingen uitgevoerd.",
+      "no_sources": "Geen gekwalificeerde gebeurtenisbronnen.",
+      "no_channels": "Geen meldingskanalen.",
+      "no_changes": "Geen wijzigingen."
+    }
+  }
+}
