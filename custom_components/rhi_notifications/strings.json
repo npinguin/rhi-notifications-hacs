@@ -129,11 +129,9 @@
         "title": "Notifications settings",
         "menu_options": {
           "rule_pick": "Notification rules",
-          "profile": "Delivery profile",
-          "channel_pick": "Channels",
-          "defaults": "Default destinations",
           "expert_pick": "Expert YAML",
-          "dashboard": "Dashboard card"
+          "dashboard": "Dashboard card",
+          "technical": "Technical settings"
         }
       },
       "dashboard": {
@@ -148,12 +146,6 @@
           "object": "Rule"
         }
       },
-      "source": {
-        "title": "Event",
-        "data": {
-          "source": "Event source"
-        }
-      },
       "rule_edit": {
         "title": "Notification rule",
         "data": {
@@ -161,8 +153,24 @@
           "endpoints": "Destinations",
           "inherit_endpoints": "Use default destinations",
           "enabled": "Enabled",
-          "delete": "Delete this rule"
-        }
+          "delete": "Delete this rule",
+          "name": "Name",
+          "events": "Events and sources",
+          "recipient_mode": "Recipient selection",
+          "all_persons": "All current and future people",
+          "person_ids": "People",
+          "exclude_person_ids": "Excluded people",
+          "include_unassigned": "Include unassigned household channels",
+          "all_channels": "All current and future channel capabilities",
+          "channels": "Channel capabilities",
+          "exclude_channels": "Excluded capabilities",
+          "exclude_endpoint_ids": "Excluded destinations",
+          "inbox": "Show in inbox",
+          "advanced": "Advanced event policy (YAML)",
+          "device_ids": "Devices",
+          "exclude_device_ids": "Excluded devices"
+        },
+        "description": "Select events, people and channels for this Rule. Use future membership and exclusions deliberately. Advanced opens the exact Rule for event-specific policies and conditions."
       },
       "profile": {
         "title": "Delivery profile",
@@ -180,8 +188,10 @@
       "channel": {
         "title": "Channel authorization",
         "data": {
-          "enabled": "Allow delivery"
-        }
+          "enabled": "Allow delivery",
+          "confirm_rebind": "Confirm this device and reset previous recipient preferences"
+        },
+        "description": "Destination: {destination}. If a previous mobile approval cannot be linked to this device, approve its exact identity explicitly. Reapproval resets route preferences and permits existing rules referencing the route; review them before enabling."
       },
       "defaults": {
         "title": "Default destinations",
@@ -207,6 +217,68 @@
         "data": {
           "confirm": "Apply change"
         }
+      },
+      "technical": {
+        "title": "Technical settings",
+        "menu_options": {
+          "profile": "Delivery profile",
+          "channel_pick": "Channels",
+          "defaults": "Default destinations",
+          "preferences_pick": "Channel preferences",
+          "register_source": "Register event-only source",
+          "test_inbox": "Test inbox",
+          "test_channel_pick": "Test channel",
+          "diagnostics": "Diagnostics"
+        }
+      },
+      "preferences_pick": {
+        "title": "Channel preferences",
+        "data": {
+          "object": "Channel"
+        }
+      },
+      "preferences": {
+        "title": "Channel preferences",
+        "data": {
+          "person_id": "Person",
+          "default_minimum": "Default minimum priority",
+          "quiet_minimum": "Quiet minimum priority",
+          "away_allowed": "Allow while away",
+          "actions_enabled": "Allow actionable notifications",
+          "financial_context_allowed": "Allow financial details"
+        }
+      },
+      "register_source": {
+        "title": "Register event-only source",
+        "data": {
+          "registry_id": "Native source",
+          "active_state": "Active state"
+        }
+      },
+      "test_inbox": {
+        "title": "Test inbox",
+        "description": "Create one test message without creating an incident.",
+        "data": {
+          "confirm": "Confirm test"
+        }
+      },
+      "test_channel_pick": {
+        "title": "Test channel",
+        "data": {
+          "object": "Channel"
+        }
+      },
+      "test_channel": {
+        "title": "Test channel",
+        "description": "Send one authorized test. Submission is not proof of receipt.",
+        "data": {
+          "severity": "Priority",
+          "confirm": "Confirm test"
+        }
+      },
+      "diagnostics": {
+        "title": "Diagnostics",
+        "description": "Current diagnostics:\n```yaml\n{evidence}\n```"
       }
     },
     "error": {
@@ -219,7 +291,9 @@
       "review_cancelled": "No changes made.",
       "no_sources": "No qualified event sources.",
       "no_channels": "No notification channels.",
-      "no_changes": "No changes."
+      "no_changes": "No changes.",
+      "inbox_test_created": "Inbox test created and verified.",
+      "channel_test_result": "Delivery test result: {status}. Check the actual destination; submission does not prove receipt."
     }
   },
   "title": "Robotix Notifications"

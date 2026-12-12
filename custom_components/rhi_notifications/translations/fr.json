@@ -6,11 +6,9 @@
         "title": "Paramètres de notification",
         "menu_options": {
           "rule_pick": "Règles de notification",
-          "profile": "Profil de notification",
-          "channel_pick": "Canaux",
-          "defaults": "Destinations par défaut",
           "expert_pick": "YAML expert",
-          "dashboard": "Carte du tableau de bord"
+          "dashboard": "Carte du tableau de bord",
+          "technical": "Paramètres techniques"
         }
       },
       "dashboard": {
@@ -25,12 +23,6 @@
           "object": "Règle"
         }
       },
-      "source": {
-        "title": "Événement",
-        "data": {
-          "source": "Source d’événement"
-        }
-      },
       "rule_edit": {
         "title": "Règle de notification",
         "data": {
@@ -38,8 +30,24 @@
           "endpoints": "Destinations",
           "inherit_endpoints": "Utiliser les destinations par défaut",
           "enabled": "Activée",
-          "delete": "Supprimer cette règle"
-        }
+          "delete": "Supprimer cette règle",
+          "name": "Nom",
+          "events": "Événements et sources",
+          "recipient_mode": "Sélection des destinataires",
+          "all_persons": "Toutes les personnes actuelles et futures",
+          "person_ids": "Personnes",
+          "exclude_person_ids": "Personnes exclues",
+          "include_unassigned": "Inclure les canaux du foyer non attribués",
+          "all_channels": "Toutes les capacités actuelles et futures",
+          "channels": "Capacités des canaux",
+          "exclude_channels": "Capacités exclues",
+          "exclude_endpoint_ids": "Destinations exclues",
+          "inbox": "Afficher dans la boîte de réception",
+          "advanced": "Politique avancée par événement (YAML)",
+          "device_ids": "Appareils",
+          "exclude_device_ids": "Appareils exclus"
+        },
+        "description": "Sélectionnez les événements, les personnes et les canaux de cette règle. Choisissez explicitement les futurs membres et exclusions. Le mode avancé ouvre la règle complète pour les politiques et conditions par événement."
       },
       "profile": {
         "title": "Profil de notification",
@@ -57,8 +65,10 @@
       "channel": {
         "title": "Autorisation du canal",
         "data": {
-          "enabled": "Autoriser les notifications"
-        }
+          "enabled": "Autoriser les notifications",
+          "confirm_rebind": "Confirmer cet appareil et réinitialiser les préférences précédentes"
+        },
+        "description": "Destination : {destination}. Si l’autorisation mobile précédente ne correspond pas à cet appareil, confirmez explicitement son identité. La nouvelle autorisation réinitialise les préférences et permet les règles existantes pour cette route ; vérifiez-les avant activation."
       },
       "defaults": {
         "title": "Destinations par défaut",
@@ -84,6 +94,68 @@
         "data": {
           "confirm": "Appliquer la modification"
         }
+      },
+      "technical": {
+        "title": "Paramètres techniques",
+        "menu_options": {
+          "profile": "Profil de notification",
+          "channel_pick": "Canaux",
+          "defaults": "Destinations par défaut",
+          "preferences_pick": "Préférences du canal",
+          "register_source": "Enregistrer une source sans règle",
+          "test_inbox": "Tester la boîte de réception",
+          "test_channel_pick": "Tester le canal",
+          "diagnostics": "Diagnostics"
+        }
+      },
+      "preferences_pick": {
+        "title": "Préférences du canal",
+        "data": {
+          "object": "Canal"
+        }
+      },
+      "preferences": {
+        "title": "Préférences du canal",
+        "data": {
+          "person_id": "Personne",
+          "default_minimum": "Priorité minimale par défaut",
+          "quiet_minimum": "Priorité minimale en mode silencieux",
+          "away_allowed": "Autoriser en cas d’absence",
+          "actions_enabled": "Autoriser les notifications interactives",
+          "financial_context_allowed": "Autoriser les détails financiers"
+        }
+      },
+      "register_source": {
+        "title": "Enregistrer une source sans règle",
+        "data": {
+          "registry_id": "Source native",
+          "active_state": "État actif"
+        }
+      },
+      "test_inbox": {
+        "title": "Tester la boîte de réception",
+        "description": "Créer un message de test sans créer d’incident.",
+        "data": {
+          "confirm": "Confirmer le test"
+        }
+      },
+      "test_channel_pick": {
+        "title": "Tester le canal",
+        "data": {
+          "object": "Canal"
+        }
+      },
+      "test_channel": {
+        "title": "Tester le canal",
+        "description": "Envoyer un test autorisé. L’envoi ne prouve pas la réception.",
+        "data": {
+          "severity": "Priorité",
+          "confirm": "Confirmer le test"
+        }
+      },
+      "diagnostics": {
+        "title": "Diagnostics",
+        "description": "Diagnostics actuels :\n```yaml\n{evidence}\n```"
       }
     },
     "error": {
@@ -96,7 +168,9 @@
       "review_cancelled": "Aucune modification effectuée.",
       "no_sources": "Aucune source d’événement qualifiée.",
       "no_channels": "Aucun canal de notification.",
-      "no_changes": "Aucune modification."
+      "no_changes": "Aucune modification.",
+      "inbox_test_created": "Test de la boîte de réception créé et vérifié.",
+      "channel_test_result": "Résultat du test du canal : {status}. Vérifiez la destination réelle ; l’envoi ne prouve pas la réception."
     }
   }
 }

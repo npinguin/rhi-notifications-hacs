@@ -4,7 +4,7 @@ import yaml
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, SelectSelector, SelectSelectorConfig
-from .model import default_endpoint_policy
+from .model import default_endpoint_policy, rule_event_policies, rule_covers, RECIPIENT_CHANNELS
 from homeassistant.core import callback
 from .frontend import OPTION
 from . import DOMAIN
@@ -53,20 +53,22 @@ def _yaml_document(document):
 
 
 # Only existing, explicitly authorized configuration transactions are selectable.
-_RULE_FIELDS={"enabled","severity","endpoints","asset_ids","exclude","delay_seconds","cooldown_seconds",
+_RULE_FIELDS={"name","enabled","severity","endpoints","asset_ids","exclude","delay_seconds","cooldown_seconds",
               "inherit_endpoints","activation","group_selection","message_context","inbox"}
 _FIELDS={
     "rule":_RULE_FIELDS|{"rule_id"},
-    "create_rule":{"owner","event_id","severity","asset_ids","all_assets","event_kind","exclude",
+    "named_rule":{"rule_id","name","enabled","events","policy"},
+    "create_rule":{"name","owner","event_id","severity","asset_ids","all_assets","event_kind","exclude",
                    "group_filters","inherit_endpoints","activation","message_context","endpoints"},
     "profile":{"enabled","profile"},
-    "channel":{"endpoint_id","enabled"},
+    "channel":{"endpoint_id","enabled","confirm_device_id"},
     "preferences":{"endpoint_id","preferences"},
     "defaults":{"endpoint_ids"},
+    "register_source":{"registry_id","active_state"},
 }
-_METHODS={"rule":"set_rule","create_rule":"create_rule","profile":"set_delivery_policy",
+_METHODS={"rule":"set_rule","named_rule":"save_named_rule","create_rule":"create_rule","profile":"set_delivery_policy",
           "channel":"set_endpoint_enabled","preferences":"set_delivery_policy","defaults":"set_default_endpoints",
-          "delete_rule":"delete_rule"}
+          "delete_rule":"delete_rule","register_source":"register_native_origin"}
 
 
 class RHIOptionsFlow(config_entries.OptionsFlow):
@@ -77,7 +79,12 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self,user_input=None):
         return self.async_show_menu(step_id="init",menu_options=[
-            "rule_pick","profile","channel_pick","defaults","expert_pick","dashboard"])
+            "rule_pick","expert_pick","technical","dashboard"])
+
+    async def async_step_technical(self,user_input=None):
+        return self.async_show_menu(step_id="technical",menu_options=[
+            "profile","channel_pick","preferences_pick","defaults","register_source",
+            "test_inbox","test_channel_pick","diagnostics"])
 
     async def async_step_dashboard(self,user_input=None):
         if user_input is not None:
@@ -96,7 +103,7 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
 
     @staticmethod
     def _rule_title(row):
-        return row["owner"].replace("_"," ").title()+" · "+(" / ".join(row["titles"]) or row["event_id"])
+        return row["name"]
 
     def _destinations(self,eligible,selected=()):
         ids=set(eligible)|set(selected)
@@ -108,13 +115,11 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
         try:
             if user_input is None:
                 self._capture()
-            choices={row["rule_id"]:self._rule_title(row) for row in self._catalog["rules"]}
+            choices={row["rule_id"]:self._rule_title(row) for row in self._catalog["named_rules"]}
             if user_input is not None:
                 self._ensure_current()
                 self._rule_id=user_input["object"]
-                if self._rule_id=="new":
-                    return await self.async_step_source()
-                if self._rule_id not in choices:
+                if self._rule_id!="new" and self._rule_id not in choices:
                     raise ValueError("Unknown rule")
                 return await self.async_step_rule_edit()
             return self.async_show_form(step_id="rule_pick",data_schema=vol.Schema({
@@ -122,59 +127,201 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
         except (ValueError,TypeError,KeyError,AttributeError):
             return self.async_abort(reason="configuration_changed")
 
-    async def async_step_source(self,user_input=None):
-        sources=self._catalog["origins"]
-        if not sources:
-            return self.async_abort(reason="no_sources")
-        try:
-            self._ensure_current()
-            if user_input is not None:
-                self._source=sources[int(user_input["source"])]
-                return await self.async_step_rule_edit()
-            return self.async_show_form(step_id="source",data_schema=vol.Schema({
-                vol.Required("source"):vol.In({str(i):row["owner"].replace("_"," ").title()+" · "+row["title"]+" · "+row["asset_id"]
-                                              for i,row in enumerate(sources)})}))
-        except (ValueError,TypeError,KeyError,AttributeError,IndexError):
-            return self.async_abort(reason="configuration_changed")
+    @staticmethod
+    def _multiple(choices):
+        return SelectSelector(SelectSelectorConfig(multiple=True,options=[
+            {"value":key,"label":label} for key,label in choices.items()]))
+
+    def _event_panels(self,prior):
+        origins=self._catalog.get("named_origins",self._catalog["origins"])
+        def compatible(event,source):
+            return (event["owner"]==source["owner"] and event["event_id"]==source["event_id"]
+                    and (not event.get("event_kind") or event["event_kind"]==source["kind"])
+                    and (event.get("protection","any")=="any"
+                         or (event["protection"]=="protected")==source["protected"]))
+        panels=[]
+        for event,parsed in zip(prior["events"],rule_event_policies(prior) if prior["events"] else []):
+            rows=[row for row in origins if compatible(event,row)]
+            for aid in sorted(parsed["assets"]|parsed["exclude"]):
+                if not any(row["asset_id"]==aid for row in rows):
+                    rows.append(dict(asset_id=aid,title=aid,retained=True))
+            selected=[row["asset_id"] for row in rows if (
+                row["asset_id"] in parsed["assets"] and row["asset_id"] not in parsed["exclude"]
+                if row.get("retained") else rule_covers(parsed,row))]
+            panels.append(dict(event=event,prior=True,rows=rows,selected=selected))
+        groups={}
+        for row in origins:
+            if any(compatible(event,row) for event in prior["events"]):
+                continue
+            key=(row["owner"],row["event_id"],row["kind"],row["protected"])
+            if key not in groups:
+                groups[key]=dict(event=dict(owner=key[0],event_id=key[1],event_kind=key[2],
+                    protection="protected" if key[3] else "ordinary"),prior=False,rows=[],selected=[])
+            groups[key]["rows"].append(row)
+        panels.extend(groups.values())
+        choices,defaults={},[]
+        for index,panel in enumerate(panels):
+            event,rows=panel["event"],panel["rows"]
+            prefix=f"e{index}:"
+            title=event["owner"].replace("_"," ").title()+" · "+event["event_id"].replace("_"," ")
+            filters=[]
+            for row in rows:
+                pairs=sorted((k,v) for k,v in row.get("facets",{}).items() if k in ("group","location","capability"))
+                for candidate in [dict([pair]) for pair in pairs]+([dict(pairs)] if pairs else []):
+                    if candidate not in filters:
+                        filters.append(candidate)
+            for candidate in event.get("group_filters",[]):
+                if candidate not in filters:
+                    filters.append(candidate)
+            panel["filters"]=filters
+            current=[]
+            for j,row in enumerate(rows):
+                token=prefix+"source:"+str(j)
+                choices[token]=title+" · "+row["title"]+" · "+row["asset_id"]
+                if row["asset_id"] in panel["selected"]:
+                    current.append(token)
+            if event.get("all_assets") or event.get("event_kind") and event["owner"]!="ha_native":
+                token=prefix+"future"
+                choices[token]=title+" · All current/future sources"
+                if event.get("all_assets"):
+                    current.append(token)
+                for j,group in enumerate(filters):
+                    token=prefix+"filter:"+str(j)
+                    choices[token]=title+" · "+", ".join(k+": "+v for k,v in group.items())
+                    if group in event.get("group_filters",[]):
+                        current.append(token)
+            panel["tokens"]=current
+            defaults.extend(current)
+        return panels,choices,defaults
+
+    @staticmethod
+    def _selected_events(panels,selected):
+        result=[]
+        for index,panel in enumerate(panels):
+            prefix=f"e{index}:"
+            tokens={token for token in selected if token.startswith(prefix)}
+            if panel["prior"] and tokens==set(panel["tokens"]):
+                result.append(panel["event"])
+                continue
+            if not tokens:
+                continue
+            event={k:v for k,v in panel["event"].items() if k not in ("assets","all_assets","exclude","group_filters")}
+            rows=panel["rows"]
+            assets=[row["asset_id"] for j,row in enumerate(rows) if prefix+"source:"+str(j) in tokens]
+            future=prefix+"future" in tokens
+            filters=[group for j,group in enumerate(panel["filters"]) if prefix+"filter:"+str(j) in tokens]
+            if filters and not future:
+                raise ValueError("Group filters require current/future membership")
+            if future:
+                def matches(row):
+                    return not filters or any(all(row.get("facets",{}).get(k)==v for k,v in group.items()) for group in filters)
+                # Selecting a new future group alone explicitly includes its current matching members.
+                if not assets and not panel["prior"]:
+                    assets=[row["asset_id"] for row in rows if matches(row)]
+                event["all_assets"]=True
+                event["exclude"]=sorted(row["asset_id"] for row in rows if row["asset_id"] not in assets
+                    and (matches(row) or row["asset_id"] in panel["event"].get("exclude",[])))
+                if filters:
+                    event["group_filters"]=filters
+                    additions=sorted(row["asset_id"] for row in rows if row["asset_id"] in assets and not matches(row))
+                    if additions:
+                        event["assets"]=additions
+            elif assets:
+                event["assets"]=sorted(assets)
+            else:
+                continue
+            result.append(event)
+        return result
 
     async def async_step_rule_edit(self,user_input=None):
         errors={}
         try:
             self._ensure_current()
             creating=self._rule_id=="new"
-            prior={} if creating else next(row for row in self._catalog["rules"] if row["rule_id"]==self._rule_id)
-            source=self._source if creating else None
-            event=source["event_id"] if creating else prior["event_id"]
-            eligible=sorted({eid for row in self._catalog["origins"] if row["event_id"]==event
-                             for eid in row.get("eligible_endpoint_ids",[])})
+            prior=dict(rule_id="new",name="",enabled=True,events=[],policy={"severity":"L2"}) if creating else next(
+                row for row in self._catalog["named_rules"] if row["rule_id"]==self._rule_id)
+            panels,event_choices,event_defaults=self._event_panels(prior)
+            if not event_choices and creating:
+                return self.async_abort(reason="no_sources")
+            policy=prior["policy"]
+            selection=policy.get("recipient_selection",{})
+            people={row["registry_id"]:row["title"] for row in self._catalog["activation_sources"]
+                    if row["registry_id"] in self._catalog["recipient_person_ids"]}
+            for pid in selection.get("person_ids",[])+selection.get("exclude_person_ids",[]):
+                people.setdefault(pid,pid)
+            channel_choices={name:name for name in sorted(RECIPIENT_CHANNELS)}
+            devices={row["logical_device_id"]:row.get("logical_device_title") or row["title"] or row["logical_device_id"]
+                     for row in self._catalog["endpoints"] if row.get("logical_device_id") and row["enabled"] and row["available"]}
+            for did in selection.get("device_ids",[])+selection.get("exclude_device_ids",[]):
+                devices.setdefault(did,did)
+            endpoints={row["endpoint_id"]:row["title"] or row["endpoint_id"] for row in self._catalog["endpoints"]
+                if row["enabled"] and row["available"] or row["endpoint_id"] in policy.get("endpoints",[])
+                or row["endpoint_id"] in selection.get("exclude_endpoint_ids",[])}
+            defaults=dict(name=prior["name"],enabled=prior["enabled"],events=event_defaults,severity=policy["severity"],
+                inbox=policy.get("inbox",True),recipient_mode="grouped" if selection or creating else "explicit",
+                all_persons=selection.get("all_persons",False),person_ids=selection.get("person_ids",[]),
+                exclude_person_ids=selection.get("exclude_person_ids",[]),include_unassigned=selection.get("include_unassigned",False),
+                all_channels=selection.get("all_channels",False),channels=selection.get("channels",[]),
+                exclude_channels=selection.get("exclude_channels",[]),endpoints=policy.get("endpoints",[]),
+                exclude_endpoint_ids=selection.get("exclude_endpoint_ids",[]),
+                device_ids=selection.get("device_ids",[]),exclude_device_ids=selection.get("exclude_device_ids",[]),
+                inherit_endpoints=policy.get("inherit_endpoints",False))
+            values={**defaults,**(user_input or {})}
             if user_input is not None:
-                values=dict(user_input)
-                delete=values.pop("delete",False)
-                if delete and not creating:
+                if user_input.get("delete") and not creating:
                     return await self._prepare("delete_rule",{"rule_id":self._rule_id})
-                if creating:
-                    request=dict(owner=source["owner"],event_id=event,asset_ids=[source["asset_id"]],
-                                 severity=values["severity"],endpoints=values.get("endpoints",[]),
-                                 inherit_endpoints=values["inherit_endpoints"])
-                    return await self._prepare("create_rule",request)
-                # Omitted or unchanged fields do not rewrite older rule representations.
-                return await self._prepare("rule",dict({k:v for k,v in values.items() if v!=prior.get(k)},rule_id=self._rule_id))
+                if not set(values["events"]).issubset(event_choices):
+                    raise ValueError("Select known event sources")
+                events=self._selected_events(panels,values["events"])
+                next_policy=dict(policy)
+                for key in ("severity","inbox"):
+                    if creating or values[key]!=defaults[key]:
+                        next_policy[key]=values[key]
+                selector_keys=("all_persons","person_ids","exclude_person_ids","include_unassigned",
+                    "all_channels","channels","exclude_channels","exclude_endpoint_ids","device_ids","exclude_device_ids")
+                if creating or any(values[k]!=defaults[k] for k in (*selector_keys,"recipient_mode","endpoints","inherit_endpoints")):
+                    next_policy["endpoints"]=values["endpoints"]
+                    if values["recipient_mode"]=="grouped":
+                        next_policy["inherit_endpoints"]=False
+                        next_policy["recipient_selection"]={k:values[k] for k in selector_keys}
+                    else:
+                        next_policy.pop("recipient_selection",None)
+                        next_policy["inherit_endpoints"]=values["inherit_endpoints"]
+                request=dict(name=values["name"],enabled=values["enabled"],events=events,policy=next_policy)
+                if not creating:
+                    request["rule_id"]=self._rule_id
+                if user_input.get("advanced"):
+                    self._expert_original={"named_rule":request}
+                    self._yaml_text=yaml.safe_dump(self._expert_original,allow_unicode=True,sort_keys=False)
+                    return await self.async_step_yaml()
+                return await self._prepare("named_rule",request)
         except (ValueError,TypeError,KeyError,AttributeError,StopIteration):
-            if not hasattr(self,"_catalog"):
+            if "defaults" not in locals():
                 return self.async_abort(reason="configuration_changed")
             errors["base"]="invalid_configuration"
-            if "prior" not in locals():
-                return self.async_abort(reason="configuration_changed")
-        values={**prior,**(user_input or {})}
         schema={
-            vol.Required("severity",default=values.get("severity","L2")):vol.In(["L1","L2","L3","L4"]),
-            vol.Required("inherit_endpoints",default=values.get("inherit_endpoints",False)):bool,
+            vol.Required("name",default=values["name"]):str,
+            vol.Required("enabled",default=values["enabled"]):bool,
+            vol.Required("events",default=values["events"]):self._multiple(event_choices),
+            vol.Required("recipient_mode",default=values["recipient_mode"]):vol.In({"grouped":"People and channels","explicit":"Explicit channels"}),
+            vol.Optional("all_persons",default=values["all_persons"]):bool,
+            vol.Optional("person_ids",default=values["person_ids"]):self._multiple(people),
+            vol.Optional("exclude_person_ids",default=values["exclude_person_ids"]):self._multiple(people),
+            vol.Optional("include_unassigned",default=values["include_unassigned"]):bool,
+            vol.Optional("all_channels",default=values["all_channels"]):bool,
+            vol.Optional("channels",default=values["channels"]):self._multiple(channel_choices),
+            vol.Optional("exclude_channels",default=values["exclude_channels"]):self._multiple(channel_choices),
+            vol.Optional("endpoints",default=values["endpoints"]):self._multiple(endpoints),
+            vol.Optional("exclude_endpoint_ids",default=values["exclude_endpoint_ids"]):self._multiple(endpoints),
+            vol.Optional("device_ids",default=values["device_ids"]):self._multiple(devices),
+            vol.Optional("exclude_device_ids",default=values["exclude_device_ids"]):self._multiple(devices),
+            vol.Optional("inherit_endpoints",default=values["inherit_endpoints"]):bool,
+            vol.Required("severity",default=values["severity"]):vol.In(["L1","L2","L3","L4"]),
+            vol.Optional("inbox",default=values["inbox"]):bool,
+            vol.Optional("advanced",default=False):bool,
         }
-        if eligible or prior.get("endpoints"):
-            schema[vol.Required("endpoints",default=values.get("endpoints",[]))]=self._destinations(eligible,prior.get("endpoints",[]))
         if not creating:
-            schema.update({vol.Required("enabled",default=values.get("enabled",True)):bool,
-                           vol.Optional("delete",default=False):bool})
+            schema[vol.Optional("delete",default=False)]=bool
         return self.async_show_form(step_id="rule_edit",errors=errors,data_schema=vol.Schema(schema))
 
     async def async_step_profile(self,user_input=None):
@@ -210,13 +357,22 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_channel(self,user_input=None):
         errors={}
+        endpoint=self._endpoint
+        device=endpoint.get("logical_device_id") if endpoint["channel"]=="notify_service" else None
+        review_required=endpoint.get("authorization_review_required",False)
         if user_input is not None:
             try:
-                return await self._prepare("channel",dict(endpoint_id=self._endpoint["endpoint_id"],enabled=user_input["enabled"]))
+                request=dict(endpoint_id=endpoint["endpoint_id"],enabled=user_input["enabled"])
+                if device and (not review_required or user_input.get("confirm_rebind")) and request["enabled"]:
+                    request["confirm_device_id"]=device
+                return await self._prepare("channel",request)
             except (ValueError,TypeError,KeyError,AttributeError):
                 errors["base"]="invalid_configuration"
-        return self.async_show_form(step_id="channel",errors=errors,data_schema=vol.Schema({
-            vol.Required("enabled",default=(user_input or {}).get("enabled",self._endpoint["enabled"])):bool}))
+        fields={vol.Required("enabled",default=(user_input or {}).get("enabled",endpoint["enabled"])):bool}
+        if review_required and device:
+            fields[vol.Required("confirm_rebind",default=False)]=bool
+        return self.async_show_form(step_id="channel",errors=errors,data_schema=vol.Schema(fields),
+            description_placeholders={"destination":endpoint.get("logical_device_title") or endpoint["title"] or endpoint["endpoint_id"]})
 
     async def async_step_defaults(self,user_input=None):
         if user_input is None:
@@ -232,26 +388,150 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
             vol.Required("endpoint_ids",default=(user_input or {}).get("endpoint_ids",selected)):
                 self._destinations([row["endpoint_id"] for row in self._catalog["endpoints"] if row["enabled"]],selected)}))
 
+    async def async_step_preferences_pick(self,user_input=None):
+        try:
+            if user_input is None:
+                self._capture()
+            self._ensure_current()
+            rows=self._catalog["endpoints"]
+            if not rows:
+                return self.async_abort(reason="no_channels")
+            if user_input is not None:
+                self._endpoint=next(row for row in rows if row["endpoint_id"]==user_input["object"])
+                return await self.async_step_preferences()
+            return self.async_show_form(step_id="preferences_pick",data_schema=vol.Schema({
+                vol.Required("object"):vol.In({row["endpoint_id"]:row["title"] or row["endpoint_id"] for row in rows})}))
+        except (ValueError,TypeError,KeyError,AttributeError,StopIteration):
+            return self.async_abort(reason="configuration_changed")
+
+    async def async_step_preferences(self,user_input=None):
+        errors={}
+        try:
+            self._ensure_current()
+            eid=self._endpoint["endpoint_id"]
+            prior=self._catalog["delivery_policy"]["endpoints"].get(eid,default_endpoint_policy())
+            people={"":"—"}
+            people.update({row["registry_id"]:row["title"] for row in self._catalog["activation_sources"]
+                           if row["registry_id"] in self._catalog["recipient_person_ids"]})
+            if prior["person_id"]:
+                people.setdefault(prior["person_id"],prior["person_id"])
+            defaults=dict(person_id=prior["person_id"] or "",default_minimum=prior["default_minimum"],
+                          quiet_minimum=prior["quiet_minimum"] or "",away_allowed=prior["away_allowed"],
+                          actions_enabled=prior.get("actions_enabled",False),
+                          financial_context_allowed=prior.get("financial_context_allowed",False))
+            values={**defaults,**(user_input or {})}
+            if user_input is not None:
+                changes={key:value for key,value in user_input.items() if key in defaults and defaults[key]!=value}
+                for key in ("person_id","quiet_minimum"):
+                    if key in changes:
+                        changes[key]=changes[key] or None
+                if not changes:
+                    return self.async_abort(reason="no_changes")
+                return await self._prepare("preferences",dict(endpoint_id=eid,preferences=changes))
+        except (ValueError,TypeError,KeyError,AttributeError):
+            if "defaults" not in locals():
+                return self.async_abort(reason="configuration_changed")
+            errors["base"]="invalid_configuration"
+        priorities=["L1","L2","L3","L4"]
+        fields={
+            vol.Required("person_id",default=values["person_id"]):vol.In(people),
+            vol.Required("default_minimum",default=values["default_minimum"]):vol.In(priorities),
+            vol.Required("quiet_minimum",default=values["quiet_minimum"]):vol.In({"":"—",**{p:p for p in priorities}}),
+            vol.Required("away_allowed",default=values["away_allowed"]):bool,
+            vol.Required("financial_context_allowed",default=values["financial_context_allowed"]):bool}
+        if self._endpoint.get("actionable_candidate") or defaults["actions_enabled"]:
+            fields[vol.Required("actions_enabled",default=values["actions_enabled"])]=bool
+        return self.async_show_form(step_id="preferences",errors=errors,data_schema=vol.Schema(fields))
+
+    async def async_step_register_source(self,user_input=None):
+        errors={}
+        try:
+            if user_input is None:
+                self._capture()
+            self._ensure_current()
+            sources={row["registry_id"]:row["title"] for row in self._catalog["native_sources"]}
+            if not sources:
+                return self.async_abort(reason="no_sources")
+            if user_input is not None:
+                return await self._prepare("register_source",user_input)
+        except (ValueError,TypeError,KeyError,AttributeError):
+            if "sources" not in locals():
+                return self.async_abort(reason="configuration_changed")
+            errors["base"]="invalid_configuration"
+        return self.async_show_form(step_id="register_source",errors=errors,data_schema=vol.Schema({
+            vol.Required("registry_id"):vol.In(sources),
+            vol.Required("active_state",default=(user_input or {}).get("active_state","on")):vol.In(["on","off"])}))
+
+    async def async_step_test_inbox(self,user_input=None):
+        try:
+            if user_input is None:
+                self._capture()
+            self._ensure_current()
+            if user_input is not None:
+                if not user_input["confirm"]:
+                    return self.async_abort(reason="review_cancelled")
+                result=await self._runtime().test_inbox(self._revision)
+                if result!=self._runtime().data.get("inbox_test"):
+                    return self.async_abort(reason="verification_pending")
+                return self.async_abort(reason="inbox_test_created")
+            return self.async_show_form(step_id="test_inbox",data_schema=vol.Schema({vol.Required("confirm",default=False):bool}))
+        except (ValueError,TypeError,KeyError,AttributeError):
+            return self.async_abort(reason="configuration_changed")
+
+    async def async_step_test_channel_pick(self,user_input=None):
+        try:
+            if user_input is None:
+                self._capture()
+            self._ensure_current()
+            rows=[row for row in self._catalog["endpoints"] if row.get("test_priorities") and row["available"]]
+            if not rows:
+                return self.async_abort(reason="no_channels")
+            if user_input is not None:
+                self._endpoint=next(row for row in rows if row["endpoint_id"]==user_input["object"])
+                return await self.async_step_test_channel()
+            return self.async_show_form(step_id="test_channel_pick",data_schema=vol.Schema({
+                vol.Required("object"):vol.In({row["endpoint_id"]:row["title"] or row["endpoint_id"] for row in rows})}))
+        except (ValueError,TypeError,KeyError,AttributeError,StopIteration):
+            return self.async_abort(reason="configuration_changed")
+
+    async def async_step_test_channel(self,user_input=None):
+        try:
+            self._ensure_current()
+            if user_input is not None:
+                if not user_input["confirm"]:
+                    return self.async_abort(reason="review_cancelled")
+                eid=self._endpoint["endpoint_id"]
+                result=await self._runtime().test_delivery(self._revision,eid,user_input["severity"])
+                if result!=self._runtime().data.get("test_deliveries",{}).get(eid):
+                    return self.async_abort(reason="verification_pending")
+                return self.async_abort(reason="channel_test_result",description_placeholders={"status":result["status"]})
+            return self.async_show_form(step_id="test_channel",data_schema=vol.Schema({
+                vol.Required("severity"):vol.In(self._endpoint["test_priorities"]),
+                vol.Required("confirm",default=False):bool}))
+        except (ValueError,TypeError,KeyError,AttributeError):
+            return self.async_abort(reason="configuration_changed")
+
+    async def async_step_diagnostics(self,user_input=None):
+        if user_input is not None:
+            return self.async_abort(reason="no_changes")
+        try:
+            self._capture()
+            evidence={key:self._catalog.get(key) for key in ("publisher_diagnostics","test_deliveries","inbox_test")}
+            return self.async_show_form(step_id="diagnostics",data_schema=vol.Schema({}),
+                description_placeholders={"evidence":yaml.safe_dump(evidence,allow_unicode=True,sort_keys=False)})
+        except (ValueError,TypeError,KeyError,AttributeError):
+            return self.async_abort(reason="configuration_changed")
+
     def _expert_objects(self):
         # Editable object export is scoped and omits the incident book, secrets and action tokens.
         policy=self._catalog["delivery_policy"]
         objects={
             "profile":("Delivery profile",{"profile":{k:policy[k] for k in ("enabled","profile")}}),
             "defaults":("Default destinations",{"defaults":{"endpoint_ids":self._catalog["default_endpoints"]}}),
-            "new":("Add rule",{"create_rule":{}}),
+            "new":("Add rule",{"named_rule":{"name":"","enabled":True,"events":[],"policy":{"severity":"L2"}}}),
         }
-        for row in self._catalog["rules"]:
-            values={k:row[k] for k in _RULE_FIELDS if k in row and k not in ("asset_ids","exclude","group_selection")}
-            if row["all_assets"]:
-                values["exclude"]=row["exclude"]
-                if row["event_kind"] is not None:
-                    values["group_selection"]={"filters":row["group_filters"],"additions":row["asset_ids"]}
-            elif row["membership_options"] is not None:
-                values["asset_ids"]=row["asset_ids"]
-            if not row["timing_editable"]:
-                values.pop("delay_seconds",None)
-                values.pop("cooldown_seconds",None)
-            objects["rule:"+row["rule_id"]]=(self._rule_title(row),{"rule":dict(rule_id=row["rule_id"],**values)})
+        for row in self._catalog["named_rules"]:
+            objects["rule:"+row["rule_id"]]=(self._rule_title(row),{"named_rule":row})
         for row in self._catalog["endpoints"]:
             eid=row["endpoint_id"]
             label=row["title"] or eid
@@ -284,13 +564,22 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
                 payload=_yaml_document(attempted)
                 kind,values=next(iter(payload.items()))
                 original_kind,original=next(iter(self._expert_original.items()))
-                if kind!=original_kind or not isinstance(values,dict):
+                # Accept the previous scoped flat YAML only while the stored Rule
+                # is still flat; canonical export and all new editing are named.
+                legacy=(original_kind=="named_rule" and kind=="rule" and any(
+                    row["rule_id"]==original.get("rule_id") for row in self._catalog["rules"]))
+                legacy_create=(original_kind=="named_rule" and kind=="create_rule" and "rule_id" not in original)
+                if (kind!=original_kind and not legacy and not legacy_create) or not isinstance(values,dict):
                     raise ValueError("YAML object scope changed")
                 for key in ("rule_id","endpoint_id"):
                     if key in original and values.get(key)!=original[key]:
                         raise ValueError("Object identity cannot change")
                 # An unchanged exported field is not a request to rebind an old
                 # or currently unavailable source. Lists explicitly changed replace.
+                if kind=="named_rule":
+                    if "rule_id" not in original and "rule_id" in values:
+                        raise ValueError("A new Rule cannot overwrite an existing identity")
+                    return await self._prepare(kind,{**original,**values} if "rule_id" in original else values)
                 if kind!="create_rule":
                     values={k:v for k,v in values.items()
                             if k in ("rule_id","endpoint_id") or k not in original or original[k]!=v}
@@ -299,7 +588,9 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
                     if kind=="defaults" and "endpoint_ids" not in values:
                         return self.async_abort(reason="no_changes")
                     if kind=="channel" and "enabled" not in values:
-                        return self.async_abort(reason="no_changes")
+                        if "confirm_device_id" not in values:
+                            return self.async_abort(reason="no_changes")
+                        values["enabled"]=True
                 return await self._prepare(kind,values)
             except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
                 errors["base"]="invalid_configuration"
@@ -312,7 +603,13 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
         if not isinstance(values,dict) or allowed is None or set(values)-allowed:
             raise ValueError("Unknown configuration field")
         request=dict(values)
-        if kind=="rule":
+        if kind=="named_rule":
+            prior=next((row for row in self._catalog["named_rules"] if row["rule_id"]==request.get("rule_id")),None)
+            if "rule_id" in request and prior is None:
+                raise ValueError("Unknown rule")
+            if prior==request:
+                return self.async_abort(reason="no_changes")
+        elif kind=="rule":
             prior=next((row for row in self._catalog["rules"] if row["rule_id"]==request.get("rule_id")),None)
             if prior is None:
                 raise ValueError("Unknown rule")
@@ -337,14 +634,19 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
         runtime=self._runtime()
         req=self._request
         data=runtime.data
-        if self._kind in ("rule","delete_rule","create_rule"):
-            rid=result.get("rule_id") if self._kind=="create_rule" else req["rule_id"]
+        if self._kind in ("rule","delete_rule","create_rule","named_rule"):
+            creating=self._kind=="create_rule" or self._kind=="named_rule" and "rule_id" not in req
+            rid=result.get("rule_id") if creating else req["rule_id"]
             row=next((r for r in data["rules"] if r["rule_id"]==rid),None)
-            return {k:v for k,v in row.items() if k!="rule_id"} if self._kind=="create_rule" and row else row
+            return {k:v for k,v in row.items() if k!="rule_id"} if creating and row else row
+        if self._kind=="register_source":
+            return next((row for row in data["origins"] if row["owner"]=="ha_native" and
+                         row["asset_id"]==req["registry_id"] and row["event_id"]=="state_"+req["active_state"]),None)
         if self._kind=="profile":
             return {k:data["delivery_policy"][k] for k in ("enabled","profile")}
         if self._kind=="channel":
-            return req["endpoint_id"] in data["enabled_endpoints"]
+            eid=req["endpoint_id"]
+            return runtime.channel_authorization_state(eid,runtime.current_endpoint(eid))
         if self._kind=="preferences":
             return data["delivery_policy"]["endpoints"].get(req["endpoint_id"],default_endpoint_policy())
         return data["default_endpoints"]

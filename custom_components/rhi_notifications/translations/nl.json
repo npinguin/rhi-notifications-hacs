@@ -6,11 +6,9 @@
         "title": "Meldingsinstellingen",
         "menu_options": {
           "rule_pick": "Meldingsregels",
-          "profile": "Meldingsprofiel",
-          "channel_pick": "Kanalen",
-          "defaults": "Standaardbestemmingen",
           "expert_pick": "Expert YAML",
-          "dashboard": "Dashboardkaart"
+          "dashboard": "Dashboardkaart",
+          "technical": "Technische instellingen"
         }
       },
       "dashboard": {
@@ -25,12 +23,6 @@
           "object": "Regel"
         }
       },
-      "source": {
-        "title": "Gebeurtenis",
-        "data": {
-          "source": "Gebeurtenisbron"
-        }
-      },
       "rule_edit": {
         "title": "Meldingsregel",
         "data": {
@@ -38,8 +30,24 @@
           "endpoints": "Bestemmingen",
           "inherit_endpoints": "Standaardbestemmingen gebruiken",
           "enabled": "Ingeschakeld",
-          "delete": "Deze regel verwijderen"
-        }
+          "delete": "Deze regel verwijderen",
+          "name": "Naam",
+          "events": "Events en bronnen",
+          "recipient_mode": "Ontvangerselectie",
+          "all_persons": "Alle huidige en toekomstige personen",
+          "person_ids": "Personen",
+          "exclude_person_ids": "Uitgesloten personen",
+          "include_unassigned": "Niet-toegewezen huishoudkanalen opnemen",
+          "all_channels": "Alle huidige en toekomstige kanaalcapaciteiten",
+          "channels": "Kanaalcapaciteiten",
+          "exclude_channels": "Uitgesloten capaciteiten",
+          "exclude_endpoint_ids": "Uitgesloten bestemmingen",
+          "inbox": "Tonen in inbox",
+          "advanced": "Geavanceerd eventbeleid (YAML)",
+          "device_ids": "Toestellen",
+          "exclude_device_ids": "Uitgesloten toestellen"
+        },
+        "description": "Selecteer events, personen en kanalen voor deze regel. Kies toekomstige leden en uitzonderingen bewust. Geavanceerd opent de volledige regel voor eventspecifiek beleid en voorwaarden."
       },
       "profile": {
         "title": "Meldingsprofiel",
@@ -57,8 +65,10 @@
       "channel": {
         "title": "Kanaaltoestemming",
         "data": {
-          "enabled": "Meldingen toestaan"
-        }
+          "enabled": "Meldingen toestaan",
+          "confirm_rebind": "Dit toestel bevestigen en vorige ontvangerinstellingen terugzetten"
+        },
+        "description": "Bestemming: {destination}. Als de eerdere mobiele toestemming niet aan dit toestel gekoppeld kan worden, bevestig dan expliciet de identiteit. Opnieuw autoriseren herstelt de standaardvoorkeuren en staat bestaande regels voor deze route toe; controleer die vóór activering."
       },
       "defaults": {
         "title": "Standaardbestemmingen",
@@ -84,6 +94,68 @@
         "data": {
           "confirm": "Wijziging toepassen"
         }
+      },
+      "technical": {
+        "title": "Technische instellingen",
+        "menu_options": {
+          "profile": "Meldingsprofiel",
+          "channel_pick": "Kanalen",
+          "defaults": "Standaardbestemmingen",
+          "preferences_pick": "Kanaalvoorkeuren",
+          "register_source": "Eventbron registreren zonder regel",
+          "test_inbox": "Inbox testen",
+          "test_channel_pick": "Kanaal testen",
+          "diagnostics": "Diagnostiek"
+        }
+      },
+      "preferences_pick": {
+        "title": "Kanaalvoorkeuren",
+        "data": {
+          "object": "Kanaal"
+        }
+      },
+      "preferences": {
+        "title": "Kanaalvoorkeuren",
+        "data": {
+          "person_id": "Persoon",
+          "default_minimum": "Standaard minimumprioriteit",
+          "quiet_minimum": "Minimumprioriteit in stille modus",
+          "away_allowed": "Toestaan bij afwezigheid",
+          "actions_enabled": "Acties in meldingen toestaan",
+          "financial_context_allowed": "Financiële details toestaan"
+        }
+      },
+      "register_source": {
+        "title": "Eventbron registreren zonder regel",
+        "data": {
+          "registry_id": "Native bron",
+          "active_state": "Actieve toestand"
+        }
+      },
+      "test_inbox": {
+        "title": "Inbox testen",
+        "description": "Maak één testbericht zonder incident aan te maken.",
+        "data": {
+          "confirm": "Test bevestigen"
+        }
+      },
+      "test_channel_pick": {
+        "title": "Kanaal testen",
+        "data": {
+          "object": "Kanaal"
+        }
+      },
+      "test_channel": {
+        "title": "Kanaal testen",
+        "description": "Verstuur één toegestane test. Verzending is geen bewijs van ontvangst.",
+        "data": {
+          "severity": "Prioriteit",
+          "confirm": "Test bevestigen"
+        }
+      },
+      "diagnostics": {
+        "title": "Diagnostiek",
+        "description": "Actuele diagnostiek:\n```yaml\n{evidence}\n```"
       }
     },
     "error": {
@@ -96,7 +168,9 @@
       "review_cancelled": "Geen wijzigingen uitgevoerd.",
       "no_sources": "Geen gekwalificeerde gebeurtenisbronnen.",
       "no_channels": "Geen meldingskanalen.",
-      "no_changes": "Geen wijzigingen."
+      "no_changes": "Geen wijzigingen.",
+      "inbox_test_created": "Inboxtest aangemaakt en geverifieerd.",
+      "channel_test_result": "Resultaat kanaaltest: {status}. Controleer het toestel; verzending bewijst geen ontvangst."
     }
   }
 }

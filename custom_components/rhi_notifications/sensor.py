@@ -4,6 +4,7 @@ from uuid import uuid4
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later
+from . import notification_device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -19,6 +20,7 @@ class PilotStatus(SensorEntity):
 
     def __init__(self, entry):
         self._attr_unique_id = entry.entry_id + "_pilot_status"
+        self._attr_device_info = notification_device_info(entry)
         self.runtime = entry.runtime_data
         self._pending = None
 
