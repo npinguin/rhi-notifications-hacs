@@ -215,12 +215,29 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
             if future:
                 def matches(row):
                     return not filters or any(all(row.get("facets",{}).get(k)==v for k,v in group.items()) for group in filters)
-                # Selecting a new future group alone explicitly includes its current matching members.
-                if not assets and not panel["prior"]:
+                original=panel["event"]
+                prior_selected=set(panel["selected"])
+                submitted=set(assets)
+                explicit_excluded=prior_selected-submitted
+                if panel["prior"] and original.get("all_assets") and filters!=original.get("group_filters",[]):
+                    # Only ordinary dynamic membership follows the new filters.
+                    # Explicit saved exceptions and deliberately changed choices
+                    # stay independent of the current group predicate.
+                    saved_exceptions=set(original.get("exclude",[]))
+                    if original.get("group_filters"):
+                        saved_exceptions.update(original.get("assets",[]))
+                    changed=prior_selected ^ submitted
+                    assets=[row["asset_id"] for row in rows if (
+                        row["asset_id"] in submitted if row.get("retained") or
+                        row["asset_id"] in saved_exceptions or row["asset_id"] in changed
+                        else matches(row))]
+                elif not assets and not panel["prior"]:
+                    # Selecting a new future group alone includes its current matching members.
                     assets=[row["asset_id"] for row in rows if matches(row)]
                 event["all_assets"]=True
                 event["exclude"]=sorted(row["asset_id"] for row in rows if row["asset_id"] not in assets
-                    and (matches(row) or row["asset_id"] in panel["event"].get("exclude",[])))
+                    and (matches(row) or row["asset_id"] in original.get("exclude",[]) or
+                         row["asset_id"] in explicit_excluded))
                 if filters:
                     event["group_filters"]=filters
                     additions=sorted(row["asset_id"] for row in rows if row["asset_id"] in assets and not matches(row))
@@ -257,6 +274,11 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
             endpoints={row["endpoint_id"]:row["title"] or row["endpoint_id"] for row in self._catalog["endpoints"]
                 if row["enabled"] and row["available"] or row["endpoint_id"] in policy.get("endpoints",[])
                 or row["endpoint_id"] in selection.get("exclude_endpoint_ids",[])}
+            # Retained policy identity is not dependent on discovery of the
+            # current physical route. Keep missing choices removable and never
+            # infer a new eligible route from an old saved ID.
+            for eid in policy.get("endpoints",[])+selection.get("exclude_endpoint_ids",[]):
+                endpoints.setdefault(eid,eid)
             defaults=dict(name=prior["name"],enabled=prior["enabled"],events=event_defaults,severity=policy["severity"],
                 inbox=policy.get("inbox",True),recipient_mode="grouped" if selection or creating else "explicit",
                 all_persons=selection.get("all_persons",False),person_ids=selection.get("person_ids",[]),
@@ -579,7 +601,20 @@ class RHIOptionsFlow(config_entries.OptionsFlow):
                 if kind=="named_rule":
                     if "rule_id" not in original and "rule_id" in values:
                         raise ValueError("A new Rule cannot overwrite an existing identity")
-                    return await self._prepare(kind,{**original,**values} if "rule_id" in original else values)
+                    if "rule_id" in original:
+                        values={**original,**values}
+                        if not isinstance(values["policy"],dict):
+                            raise ValueError("Invalid Rule policy")
+                        supplied=values["policy"]
+                        policy={**original["policy"],**supplied}
+                        # A partial policy changes only supplied keys. Leaving
+                        # grouped delivery is explicit, never an omitted field.
+                        if "recipient_selection" in supplied and supplied["recipient_selection"] is None:
+                            if not isinstance(supplied.get("endpoints"),list) or supplied.get("inherit_endpoints") is not False:
+                                raise ValueError("Explicit destinations required to leave grouped mode")
+                            policy.pop("recipient_selection",None)
+                        values["policy"]=policy
+                    return await self._prepare(kind,values)
                 if kind!="create_rule":
                     values={k:v for k,v in values.items()
                             if k in ("rule_id","endpoint_id") or k not in original or original[k]!=v}

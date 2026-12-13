@@ -14,5 +14,8 @@ async def async_get_config_entry_diagnostics(hass, entry):
         reasons[reason]=reasons.get(reason,0)+1
     return {"ux": ux_diagnostics(hass, entry), "identity":{"domain":"rhi_notifications","version":version},
             "health":health,"publisher_rejections":reasons,"configuration":{"mode":"pilot"},
+            "performance":{"setup_seconds":dict(entry.runtime_data.startup_timings),
+                           "native_start_deferred":entry.runtime_data.native_start_deferred,
+                           "basis":"elapsed wall time; nested phases overlap"},
             "build_handoff":{"foundation_required":False},
             "execution":{"external_delivery":health["external_delivery"]},"publication":{"contract":"candidate_v1","cutover_ready":False}}

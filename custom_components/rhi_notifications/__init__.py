@@ -26,12 +26,22 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    from time import perf_counter
+    started = perf_counter()
     from .ha_runtime import Runtime
-    entry.runtime_data = Runtime(hass, entry)
-    await entry.runtime_data.start()
+    entry.runtime_data = runtime = Runtime(hass, entry)
+    phase = perf_counter()
+    runtime.startup_timings["runtime_init"] = phase - started
+    await runtime.start()
+    runtime.startup_timings["runtime_start"] = perf_counter() - phase
+    phase = perf_counter()
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor", "switch"])
+    runtime.startup_timings["platform_forward"] = perf_counter() - phase
+    phase = perf_counter()
     from .frontend import async_setup_ux
     async_setup_ux(hass, entry)
+    runtime.startup_timings["ux_setup"] = perf_counter() - phase
+    runtime.startup_timings["entry_setup"] = perf_counter() - started
     return True
 
 

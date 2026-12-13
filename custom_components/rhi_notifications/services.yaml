@@ -366,6 +366,12 @@ set_endpoint_enabled:
     confirm_device_id:
       selector:
         text: {}
+    preview:
+      selector:
+        boolean: {}
+    review:
+      selector:
+        object: {}
 retry_delivery:
   fields:
     identity:
@@ -376,6 +382,12 @@ retry_delivery:
       required: true
       selector:
         text: {}
+    expected_reminder_index:
+      selector:
+        number:
+          min: 0
+          max: 10
+          mode: box
     scope_owner:
       selector:
         text: {}
@@ -415,6 +427,12 @@ set_delivery_policy:
       selector:
         text: {}
     preferences:
+      selector:
+        object: {}
+    preview:
+      selector:
+        boolean: {}
+    review:
       selector:
         object: {}
 
