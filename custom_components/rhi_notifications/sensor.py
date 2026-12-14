@@ -1,5 +1,6 @@
 """HA-native readiness entity and coalesced change indication; no second data store."""
 from uuid import uuid4
+from time import perf_counter
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
@@ -8,7 +9,7 @@ from . import notification_device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([PilotStatus(entry)], update_before_add=True)
+    async_add_entities([PilotStatus(entry)])
 
 
 class PilotStatus(SensorEntity):
@@ -38,7 +39,9 @@ class PilotStatus(SensorEntity):
         await super().async_added_to_hass()
         self.runtime.status_listener = self._schedule
         self.async_on_remove(self._detach)
+        started = perf_counter()
         self._read_status()
+        self.runtime.startup_timings["initial_status_projection"] = perf_counter() - started
 
     @callback
     def _schedule(self):

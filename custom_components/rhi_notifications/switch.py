@@ -1,4 +1,5 @@
 """Native HA Rule controls; the existing Store is the sole authority."""
+from time import perf_counter
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
@@ -61,7 +62,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if task is not None and not task.done():
             task.cancel()
 
+    started = perf_counter()
     await reconcile()
+    runtime.startup_timings["initial_rule_reconcile"] = perf_counter() - started
     runtime.rule_listener = changed
     entry.async_on_unload(detach)
 
