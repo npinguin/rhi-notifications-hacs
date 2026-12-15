@@ -46,6 +46,14 @@
         "identity": {
           "name": "identity",
           "description": "Explicit pilot identity"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
         }
       }
     },
@@ -64,13 +72,54 @@
         "limit": {
           "name": "limit",
           "description": "Explicit limit"
+        },
+        "offset": {
+          "name": "Result offset",
+          "description": "Zero-based offset within the scoped result."
+        },
+        "owner": {
+          "name": "Source owner",
+          "description": "Source owner"
+        },
+        "asset_ids": {
+          "name": "Asset IDs",
+          "description": "Asset IDs"
+        },
+        "hours": {
+          "name": "History hours",
+          "description": "History hours"
+        },
+        "include_active": {
+          "name": "Include active incidents",
+          "description": "Include active incidents"
+        },
+        "filter_owner": {
+          "name": "Filter by owner",
+          "description": "Filter by owner"
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
         }
       }
     },
     "get_rules": {
       "name": "Read current rules",
       "description": "Read current rules",
-      "fields": {}
+      "fields": {
+        "owner": {
+          "name": "Source owner",
+          "description": "Source owner"
+        },
+        "asset_ids": {
+          "name": "Asset IDs",
+          "description": "Asset IDs"
+        },
+        "destination_endpoint_id": {
+          "name": "Selected destination",
+          "description": "Selected destination"
+        }
+      }
     },
     "set_rule": {
       "name": "Edit notification rule",
@@ -91,6 +140,66 @@
         "severity": {
           "name": "severity",
           "description": "Explicit severity"
+        },
+        "name": {
+          "name": "Rule name",
+          "description": "Rule name"
+        },
+        "endpoints": {
+          "name": "Destinations",
+          "description": "Destinations"
+        },
+        "asset_ids": {
+          "name": "Asset IDs",
+          "description": "Asset IDs"
+        },
+        "exclude": {
+          "name": "Excluded sources",
+          "description": "Excluded sources"
+        },
+        "delay_seconds": {
+          "name": "Sustained delay (seconds)",
+          "description": "Sustained delay (seconds)"
+        },
+        "cooldown_seconds": {
+          "name": "Cooldown (seconds)",
+          "description": "Cooldown (seconds)"
+        },
+        "destination_endpoint_id": {
+          "name": "Selected destination",
+          "description": "Selected destination"
+        },
+        "destination_selected": {
+          "name": "Destination selected",
+          "description": "Destination selected"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
+        },
+        "inherit_endpoints": {
+          "name": "Inherit default destinations",
+          "description": "Inherit default destinations"
+        },
+        "activation": {
+          "name": "Activation conditions",
+          "description": "Activation conditions"
+        },
+        "inbox": {
+          "name": "Show in inbox",
+          "description": "Show in inbox"
+        },
+        "group_selection": {
+          "name": "Group selection",
+          "description": "Group selection"
+        },
+        "message_context": {
+          "name": "Message context",
+          "description": "Message context"
         }
       }
     },
@@ -119,6 +228,332 @@
         "expected_revision": {
           "name": "Configuration revision",
           "description": "Current delivery settings revision."
+        }
+      }
+    },
+    "get_events": {
+      "name": "Read observed events",
+      "description": "Read qualified event facts from bounded native history and live evidence.",
+      "fields": {
+        "hours": {
+          "name": "History hours",
+          "description": "History hours"
+        },
+        "limit": {
+          "name": "Result limit",
+          "description": "Result limit"
+        },
+        "offset": {
+          "name": "Result offset",
+          "description": "Zero-based offset within the scoped result."
+        },
+        "owner": {
+          "name": "Source owner",
+          "description": "Source owner"
+        },
+        "asset_ids": {
+          "name": "Asset IDs",
+          "description": "Asset IDs"
+        }
+      }
+    },
+    "save_named_rule": {
+      "name": "Save named rule",
+      "description": "Create or update a complete named rule using the current revision.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "rule_id": {
+          "name": "Rule ID",
+          "description": "Rule ID"
+        },
+        "name": {
+          "name": "Rule name",
+          "description": "Rule name"
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Enabled"
+        },
+        "events": {
+          "name": "Event selection",
+          "description": "Event selection"
+        },
+        "policy": {
+          "name": "Rule policy",
+          "description": "Rule policy"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
+        }
+      }
+    },
+    "create_rule": {
+      "name": "Create notification rule",
+      "description": "Create a rule for qualified sources with explicitly selected policy.",
+      "fields": {
+        "name": {
+          "name": "Rule name",
+          "description": "Rule name"
+        },
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "owner": {
+          "name": "Source owner",
+          "description": "Source owner"
+        },
+        "asset_id": {
+          "name": "Asset ID",
+          "description": "Asset ID"
+        },
+        "asset_ids": {
+          "name": "Asset IDs",
+          "description": "Asset IDs"
+        },
+        "event_id": {
+          "name": "Event ID",
+          "description": "Event ID"
+        },
+        "all_assets": {
+          "name": "All compatible sources",
+          "description": "All compatible sources"
+        },
+        "event_kind": {
+          "name": "Event kind",
+          "description": "Event kind"
+        },
+        "exclude": {
+          "name": "Excluded sources",
+          "description": "Excluded sources"
+        },
+        "severity": {
+          "name": "Priority",
+          "description": "Priority"
+        },
+        "endpoints": {
+          "name": "Destinations",
+          "description": "Destinations"
+        },
+        "destination_endpoint_id": {
+          "name": "Selected destination",
+          "description": "Selected destination"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
+        },
+        "inherit_endpoints": {
+          "name": "Inherit default destinations",
+          "description": "Inherit default destinations"
+        },
+        "group_filters": {
+          "name": "Group filters",
+          "description": "Group filters"
+        },
+        "activation": {
+          "name": "Activation conditions",
+          "description": "Activation conditions"
+        },
+        "message_context": {
+          "name": "Message context",
+          "description": "Message context"
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Delete notification rule",
+      "description": "Delete a rule without deleting existing incident history.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "rule_id": {
+          "name": "Rule ID",
+          "description": "Rule ID"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
+        }
+      }
+    },
+    "register_native_origin": {
+      "name": "Register native event source",
+      "description": "Register a native event source without creating a rule.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "registry_id": {
+          "name": "Native registry ID",
+          "description": "Native registry ID"
+        },
+        "active_state": {
+          "name": "Active state",
+          "description": "Active state"
+        }
+      }
+    },
+    "create_native_rule": {
+      "name": "Create native state rule",
+      "description": "Create a rule for an exact native registry source and state.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "registry_id": {
+          "name": "Native registry ID",
+          "description": "Native registry ID"
+        },
+        "active_state": {
+          "name": "Active state",
+          "description": "Active state"
+        },
+        "severity": {
+          "name": "Priority",
+          "description": "Priority"
+        }
+      }
+    },
+    "set_endpoint_enabled": {
+      "name": "Authorize delivery destination",
+      "description": "Review or change consent for one qualified delivery destination.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Enabled"
+        },
+        "confirm_device_id": {
+          "name": "Confirm exact device",
+          "description": "Exact device identity for consent review."
+        },
+        "preview": {
+          "name": "Preview",
+          "description": "Review without committing the proposed change."
+        },
+        "review": {
+          "name": "Reviewed change",
+          "description": "Previously reviewed exact change and evidence."
+        }
+      }
+    },
+    "retry_delivery": {
+      "name": "Retry delivery",
+      "description": "Retry an eligible failed delivery for an exact retained occurrence.",
+      "fields": {
+        "identity": {
+          "name": "Occurrence identity",
+          "description": "Exact owner, asset, event and occurrence identity."
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "expected_reminder_index": {
+          "name": "Expected reminder index",
+          "description": "Expected reminder index"
+        },
+        "scope_owner": {
+          "name": "Scope owner",
+          "description": "Scope owner"
+        },
+        "scope_asset_ids": {
+          "name": "Scoped asset IDs",
+          "description": "Scoped asset IDs"
+        }
+      }
+    },
+    "set_default_endpoints": {
+      "name": "Set default destinations",
+      "description": "Change default destination selection, without granting consent.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "endpoint_ids": {
+          "name": "Destination IDs",
+          "description": "Destination IDs"
+        }
+      }
+    },
+    "set_delivery_policy": {
+      "name": "Set delivery policy",
+      "description": "Review or change delivery profile or destination preferences.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuration revision",
+          "description": "Current configuration revision; a stale revision is rejected."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Enabled"
+        },
+        "profile": {
+          "name": "Delivery profile",
+          "description": "Delivery profile"
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "preferences": {
+          "name": "Destination preferences",
+          "description": "Destination preferences"
+        },
+        "preview": {
+          "name": "Preview",
+          "description": "Review without committing the proposed change."
+        },
+        "review": {
+          "name": "Reviewed change",
+          "description": "Previously reviewed exact change and evidence."
+        }
+      }
+    },
+    "import_notification_snapshot": {
+      "name": "Import notification snapshot",
+      "description": "Preview or import reviewed legacy notification settings and history.",
+      "fields": {
+        "snapshot": {
+          "name": "Notification snapshot",
+          "description": "Notification snapshot"
+        },
+        "expected_fingerprint": {
+          "name": "Expected fingerprint",
+          "description": "Expected fingerprint"
+        },
+        "confirm_source_stopped": {
+          "name": "Confirm legacy source stopped",
+          "description": "Confirm the legacy source is stopped to avoid duplicate execution."
         }
       }
     }

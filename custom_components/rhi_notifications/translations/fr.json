@@ -172,5 +172,564 @@
       "inbox_test_created": "Test de la boîte de réception créé et vérifié.",
       "channel_test_result": "Résultat du test du canal : {status}. Vérifiez la destination réelle ; l’envoi ne prouve pas la réception."
     }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer RHI Notifications",
+        "description": "Installer le pilote de la boîte de réception. Les notifications existantes ne sont ni migrées ni envoyées automatiquement."
+      }
+    },
+    "abort": {
+      "already_configured": "RHI Notifications est déjà installé."
+    }
+  },
+  "services": {
+    "configure_pilot": {
+      "name": "Configurer le pilote",
+      "description": "Configurer explicitement les sources et règles de test, sans envoi externe implicite.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "origins": {
+          "name": "Sources d’événements",
+          "description": "Sources d’événements"
+        },
+        "rules": {
+          "name": "Règles",
+          "description": "Règles"
+        }
+      }
+    },
+    "record_observation": {
+      "name": "Enregistrer une observation",
+      "description": "Évaluer une observation de test qualifiée et conserver son incident.",
+      "fields": {
+        "observation": {
+          "name": "Observation",
+          "description": "Observation"
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Acquitter un incident",
+      "description": "Acquitter sans résoudre l’incident physique.",
+      "fields": {
+        "identity": {
+          "name": "Identité de l’occurrence",
+          "description": "Identité exacte du propriétaire, de l’équipement, de l’événement et de l’occurrence."
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        }
+      }
+    },
+    "get_inbox": {
+      "name": "Lire la boîte de réception",
+      "description": "Lire la boîte de réception et la configuration du pilote."
+    },
+    "get_incidents": {
+      "name": "Lire l’historique des incidents",
+      "description": "Lire les incidents autorisés dans le périmètre sélectionné.",
+      "fields": {
+        "view": {
+          "name": "Vue",
+          "description": "Vue"
+        },
+        "limit": {
+          "name": "Limite de résultats",
+          "description": "Limite de résultats"
+        },
+        "offset": {
+          "name": "Décalage des résultats",
+          "description": "Décalage à partir de zéro dans les résultats du périmètre."
+        },
+        "owner": {
+          "name": "Propriétaire de la source",
+          "description": "Propriétaire de la source"
+        },
+        "asset_ids": {
+          "name": "Identifiants des équipements",
+          "description": "Identifiants des équipements"
+        },
+        "hours": {
+          "name": "Heures d’historique",
+          "description": "Heures d’historique"
+        },
+        "include_active": {
+          "name": "Inclure les incidents actifs",
+          "description": "Inclure les incidents actifs"
+        },
+        "filter_owner": {
+          "name": "Filtrer par propriétaire",
+          "description": "Filtrer par propriétaire"
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        }
+      }
+    },
+    "get_events": {
+      "name": "Lire les événements observés",
+      "description": "Lire les événements qualifiés dans l’historique natif borné et les données actuelles.",
+      "fields": {
+        "hours": {
+          "name": "Heures d’historique",
+          "description": "Heures d’historique"
+        },
+        "limit": {
+          "name": "Limite de résultats",
+          "description": "Limite de résultats"
+        },
+        "offset": {
+          "name": "Décalage des résultats",
+          "description": "Décalage à partir de zéro dans les résultats du périmètre."
+        },
+        "owner": {
+          "name": "Propriétaire de la source",
+          "description": "Propriétaire de la source"
+        },
+        "asset_ids": {
+          "name": "Identifiants des équipements",
+          "description": "Identifiants des équipements"
+        }
+      }
+    },
+    "get_rules": {
+      "name": "Lire les règles actuelles",
+      "description": "Lire les règles actuelles et les paramètres de sources ou destinations admissibles.",
+      "fields": {
+        "owner": {
+          "name": "Propriétaire de la source",
+          "description": "Propriétaire de la source"
+        },
+        "asset_ids": {
+          "name": "Identifiants des équipements",
+          "description": "Identifiants des équipements"
+        },
+        "destination_endpoint_id": {
+          "name": "Destination sélectionnée",
+          "description": "Destination sélectionnée"
+        }
+      }
+    },
+    "set_rule": {
+      "name": "Modifier une règle de notification",
+      "description": "Modifier une règle existante avec la révision actuelle de configuration.",
+      "fields": {
+        "name": {
+          "name": "Nom de la règle",
+          "description": "Nom de la règle"
+        },
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "rule_id": {
+          "name": "Identifiant de règle",
+          "description": "Identifiant de règle"
+        },
+        "enabled": {
+          "name": "Activé",
+          "description": "Activé"
+        },
+        "severity": {
+          "name": "Priorité",
+          "description": "Priorité"
+        },
+        "endpoints": {
+          "name": "Destinations",
+          "description": "Destinations"
+        },
+        "asset_ids": {
+          "name": "Identifiants des équipements",
+          "description": "Identifiants des équipements"
+        },
+        "exclude": {
+          "name": "Sources exclues",
+          "description": "Sources exclues"
+        },
+        "delay_seconds": {
+          "name": "Délai de maintien (secondes)",
+          "description": "Délai de maintien (secondes)"
+        },
+        "cooldown_seconds": {
+          "name": "Temporisation (secondes)",
+          "description": "Temporisation (secondes)"
+        },
+        "destination_endpoint_id": {
+          "name": "Destination sélectionnée",
+          "description": "Destination sélectionnée"
+        },
+        "destination_selected": {
+          "name": "Destination sélectionnée",
+          "description": "Destination sélectionnée"
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        },
+        "inherit_endpoints": {
+          "name": "Hériter des destinations par défaut",
+          "description": "Hériter des destinations par défaut"
+        },
+        "activation": {
+          "name": "Conditions d’activation",
+          "description": "Conditions d’activation"
+        },
+        "inbox": {
+          "name": "Afficher dans la boîte de réception",
+          "description": "Afficher dans la boîte de réception"
+        },
+        "group_selection": {
+          "name": "Sélection de groupe",
+          "description": "Sélection de groupe"
+        },
+        "message_context": {
+          "name": "Contexte du message",
+          "description": "Contexte du message"
+        }
+      }
+    },
+    "save_named_rule": {
+      "name": "Enregistrer une règle nommée",
+      "description": "Créer ou modifier une règle nommée complète avec la révision actuelle.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "rule_id": {
+          "name": "Identifiant de règle",
+          "description": "Identifiant de règle"
+        },
+        "name": {
+          "name": "Nom de la règle",
+          "description": "Nom de la règle"
+        },
+        "enabled": {
+          "name": "Activé",
+          "description": "Activé"
+        },
+        "events": {
+          "name": "Sélection des événements",
+          "description": "Sélection des événements"
+        },
+        "policy": {
+          "name": "Politique de règle",
+          "description": "Politique de règle"
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        }
+      }
+    },
+    "create_rule": {
+      "name": "Créer une règle de notification",
+      "description": "Créer une règle pour des sources qualifiées avec une politique explicitement choisie.",
+      "fields": {
+        "name": {
+          "name": "Nom de la règle",
+          "description": "Nom de la règle"
+        },
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "owner": {
+          "name": "Propriétaire de la source",
+          "description": "Propriétaire de la source"
+        },
+        "asset_id": {
+          "name": "Identifiant de l’équipement",
+          "description": "Identifiant de l’équipement"
+        },
+        "asset_ids": {
+          "name": "Identifiants des équipements",
+          "description": "Identifiants des équipements"
+        },
+        "event_id": {
+          "name": "Identifiant de l’événement",
+          "description": "Identifiant de l’événement"
+        },
+        "all_assets": {
+          "name": "Toutes les sources compatibles",
+          "description": "Toutes les sources compatibles"
+        },
+        "event_kind": {
+          "name": "Type d’événement",
+          "description": "Type d’événement"
+        },
+        "exclude": {
+          "name": "Sources exclues",
+          "description": "Sources exclues"
+        },
+        "severity": {
+          "name": "Priorité",
+          "description": "Priorité"
+        },
+        "endpoints": {
+          "name": "Destinations",
+          "description": "Destinations"
+        },
+        "destination_endpoint_id": {
+          "name": "Destination sélectionnée",
+          "description": "Destination sélectionnée"
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        },
+        "inherit_endpoints": {
+          "name": "Hériter des destinations par défaut",
+          "description": "Hériter des destinations par défaut"
+        },
+        "group_filters": {
+          "name": "Filtres de groupe",
+          "description": "Filtres de groupe"
+        },
+        "activation": {
+          "name": "Conditions d’activation",
+          "description": "Conditions d’activation"
+        },
+        "message_context": {
+          "name": "Contexte du message",
+          "description": "Contexte du message"
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Supprimer une règle de notification",
+      "description": "Supprimer une règle sans effacer l’historique des incidents.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "rule_id": {
+          "name": "Identifiant de règle",
+          "description": "Identifiant de règle"
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        }
+      }
+    },
+    "register_native_origin": {
+      "name": "Enregistrer une source native",
+      "description": "Enregistrer une source native sans créer de règle.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "registry_id": {
+          "name": "Identifiant du registre natif",
+          "description": "Identifiant du registre natif"
+        },
+        "active_state": {
+          "name": "État actif",
+          "description": "État actif"
+        }
+      }
+    },
+    "create_native_rule": {
+      "name": "Créer une règle d’état native",
+      "description": "Créer une règle pour une source native exacte et son état.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "registry_id": {
+          "name": "Identifiant du registre natif",
+          "description": "Identifiant du registre natif"
+        },
+        "active_state": {
+          "name": "État actif",
+          "description": "État actif"
+        },
+        "severity": {
+          "name": "Priorité",
+          "description": "Priorité"
+        }
+      }
+    },
+    "set_endpoint_enabled": {
+      "name": "Autoriser une destination",
+      "description": "Vérifier ou modifier le consentement pour une destination qualifiée.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "enabled": {
+          "name": "Activé",
+          "description": "Activé"
+        },
+        "confirm_device_id": {
+          "name": "Confirmer l’appareil exact",
+          "description": "Identité exacte de l’appareil pour vérifier le consentement."
+        },
+        "preview": {
+          "name": "Aperçu",
+          "description": "Examiner la modification proposée sans l’enregistrer."
+        },
+        "review": {
+          "name": "Modification vérifiée",
+          "description": "Modification exacte et données probantes précédemment vérifiées."
+        }
+      }
+    },
+    "retry_delivery": {
+      "name": "Réessayer l’envoi",
+      "description": "Réessayer un envoi échoué admissible pour une occurrence conservée précise.",
+      "fields": {
+        "identity": {
+          "name": "Identité de l’occurrence",
+          "description": "Identité exacte du propriétaire, de l’équipement, de l’événement et de l’occurrence."
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "expected_reminder_index": {
+          "name": "Indice de rappel attendu",
+          "description": "Indice de rappel attendu"
+        },
+        "scope_owner": {
+          "name": "Propriétaire du périmètre",
+          "description": "Propriétaire du périmètre"
+        },
+        "scope_asset_ids": {
+          "name": "Identifiants des équipements du périmètre",
+          "description": "Identifiants des équipements du périmètre"
+        }
+      }
+    },
+    "set_default_endpoints": {
+      "name": "Définir les destinations par défaut",
+      "description": "Modifier les destinations par défaut sans accorder de consentement.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "endpoint_ids": {
+          "name": "Identifiants des destinations",
+          "description": "Identifiants des destinations"
+        }
+      }
+    },
+    "set_delivery_policy": {
+      "name": "Définir la politique d’envoi",
+      "description": "Vérifier ou modifier le profil d’envoi ou les préférences de destination.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "enabled": {
+          "name": "Activé",
+          "description": "Activé"
+        },
+        "profile": {
+          "name": "Profil d’envoi",
+          "description": "Profil d’envoi"
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "preferences": {
+          "name": "Préférences de destination",
+          "description": "Préférences de destination"
+        },
+        "preview": {
+          "name": "Aperçu",
+          "description": "Examiner la modification proposée sans l’enregistrer."
+        },
+        "review": {
+          "name": "Modification vérifiée",
+          "description": "Modification exacte et données probantes précédemment vérifiées."
+        }
+      }
+    },
+    "import_notification_snapshot": {
+      "name": "Importer un instantané de notifications",
+      "description": "Prévisualiser ou importer les anciens paramètres et l’historique après vérification.",
+      "fields": {
+        "snapshot": {
+          "name": "Instantané de notifications",
+          "description": "Instantané de notifications"
+        },
+        "expected_fingerprint": {
+          "name": "Empreinte attendue",
+          "description": "Empreinte attendue"
+        },
+        "confirm_source_stopped": {
+          "name": "Confirmer l’arrêt de l’ancienne source",
+          "description": "Confirmer l’arrêt de l’ancienne source pour éviter une double exécution."
+        }
+      }
+    },
+    "test_delivery": {
+      "name": "Tester l’envoi de notification",
+      "description": "Tester une destination autorisée ; la soumission ne prouve pas la réception.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        },
+        "endpoint_id": {
+          "name": "Destination",
+          "description": "Destination"
+        },
+        "severity": {
+          "name": "Priorité",
+          "description": "Priorité"
+        }
+      }
+    },
+    "test_inbox": {
+      "name": "Tester la boîte de réception",
+      "description": "Enregistrer un test explicite sans incident ni envoi externe.",
+      "fields": {
+        "expected_revision": {
+          "name": "Révision de configuration",
+          "description": "Révision actuelle de configuration ; une révision obsolète est refusée."
+        }
+      }
+    }
   }
 }

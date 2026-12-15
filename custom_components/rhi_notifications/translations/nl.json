@@ -172,5 +172,564 @@
       "inbox_test_created": "Inboxtest aangemaakt en geverifieerd.",
       "channel_test_result": "Resultaat kanaaltest: {status}. Controleer het toestel; verzending bewijst geen ontvangst."
     }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "RHI Notifications instellen",
+        "description": "Installeer de inboxpilot. Bestaande meldingen worden niet automatisch gemigreerd of verstuurd."
+      }
+    },
+    "abort": {
+      "already_configured": "RHI Notifications is al geïnstalleerd."
+    }
+  },
+  "services": {
+    "configure_pilot": {
+      "name": "Configureer pilot",
+      "description": "Configureer testbronnen en regels expliciet; geen impliciete externe verzending.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "origins": {
+          "name": "Eventbronnen",
+          "description": "Eventbronnen"
+        },
+        "rules": {
+          "name": "Regels",
+          "description": "Regels"
+        }
+      }
+    },
+    "record_observation": {
+      "name": "Registreer observatie",
+      "description": "Verwerk een gekwalificeerde testobservatie en bewaar het incident.",
+      "fields": {
+        "observation": {
+          "name": "Observatie",
+          "description": "Observatie"
+        }
+      }
+    },
+    "acknowledge": {
+      "name": "Bevestig incident",
+      "description": "Bevestig zonder het fysieke incident op te lossen.",
+      "fields": {
+        "identity": {
+          "name": "Incidentidentiteit",
+          "description": "Exacte identiteit van eigenaar, asset, event en incident."
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        }
+      }
+    },
+    "get_inbox": {
+      "name": "Lees inbox",
+      "description": "Lees de bewaarde pilot-inbox en configuratie."
+    },
+    "get_incidents": {
+      "name": "Lees incidenthistoriek",
+      "description": "Lees toegestane incidenten binnen de geselecteerde scope.",
+      "fields": {
+        "view": {
+          "name": "Weergave",
+          "description": "Weergave"
+        },
+        "limit": {
+          "name": "Resultaatlimiet",
+          "description": "Resultaatlimiet"
+        },
+        "offset": {
+          "name": "Startpositie",
+          "description": "Startpositie vanaf nul binnen de geselecteerde resultaten."
+        },
+        "owner": {
+          "name": "Broneigenaar",
+          "description": "Broneigenaar"
+        },
+        "asset_ids": {
+          "name": "Asset-ID’s",
+          "description": "Asset-ID’s"
+        },
+        "hours": {
+          "name": "Uren historiek",
+          "description": "Uren historiek"
+        },
+        "include_active": {
+          "name": "Actieve incidenten opnemen",
+          "description": "Actieve incidenten opnemen"
+        },
+        "filter_owner": {
+          "name": "Filter op eigenaar",
+          "description": "Filter op eigenaar"
+        },
+        "endpoint_id": {
+          "name": "Bestemming",
+          "description": "Bestemming"
+        }
+      }
+    },
+    "get_events": {
+      "name": "Lees waargenomen events",
+      "description": "Lees gekwalificeerde eventfeiten uit begrensde native historiek en actuele brongegevens.",
+      "fields": {
+        "hours": {
+          "name": "Uren historiek",
+          "description": "Uren historiek"
+        },
+        "limit": {
+          "name": "Resultaatlimiet",
+          "description": "Resultaatlimiet"
+        },
+        "offset": {
+          "name": "Startpositie",
+          "description": "Startpositie vanaf nul binnen de geselecteerde resultaten."
+        },
+        "owner": {
+          "name": "Broneigenaar",
+          "description": "Broneigenaar"
+        },
+        "asset_ids": {
+          "name": "Asset-ID’s",
+          "description": "Asset-ID’s"
+        }
+      }
+    },
+    "get_rules": {
+      "name": "Lees huidige regels",
+      "description": "Lees huidige regels en geldige bron- of bestemmingsinstellingen.",
+      "fields": {
+        "owner": {
+          "name": "Broneigenaar",
+          "description": "Broneigenaar"
+        },
+        "asset_ids": {
+          "name": "Asset-ID’s",
+          "description": "Asset-ID’s"
+        },
+        "destination_endpoint_id": {
+          "name": "Geselecteerde bestemming",
+          "description": "Geselecteerde bestemming"
+        }
+      }
+    },
+    "set_rule": {
+      "name": "Wijzig meldingsregel",
+      "description": "Wijzig een bestaande regel met de huidige configuratierevisie.",
+      "fields": {
+        "name": {
+          "name": "Regelnaam",
+          "description": "Regelnaam"
+        },
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "rule_id": {
+          "name": "Regel-ID",
+          "description": "Regel-ID"
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Ingeschakeld"
+        },
+        "severity": {
+          "name": "Prioriteit",
+          "description": "Prioriteit"
+        },
+        "endpoints": {
+          "name": "Bestemmingen",
+          "description": "Bestemmingen"
+        },
+        "asset_ids": {
+          "name": "Asset-ID’s",
+          "description": "Asset-ID’s"
+        },
+        "exclude": {
+          "name": "Uitgesloten bronnen",
+          "description": "Uitgesloten bronnen"
+        },
+        "delay_seconds": {
+          "name": "Aanhoudende vertraging (seconden)",
+          "description": "Aanhoudende vertraging (seconden)"
+        },
+        "cooldown_seconds": {
+          "name": "Wachttijd (seconden)",
+          "description": "Wachttijd (seconden)"
+        },
+        "destination_endpoint_id": {
+          "name": "Geselecteerde bestemming",
+          "description": "Geselecteerde bestemming"
+        },
+        "destination_selected": {
+          "name": "Bestemming geselecteerd",
+          "description": "Bestemming geselecteerd"
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        },
+        "inherit_endpoints": {
+          "name": "Standaardbestemmingen overnemen",
+          "description": "Standaardbestemmingen overnemen"
+        },
+        "activation": {
+          "name": "Activatievoorwaarden",
+          "description": "Activatievoorwaarden"
+        },
+        "inbox": {
+          "name": "Toon in inbox",
+          "description": "Toon in inbox"
+        },
+        "group_selection": {
+          "name": "Groepsselectie",
+          "description": "Groepsselectie"
+        },
+        "message_context": {
+          "name": "Berichtcontext",
+          "description": "Berichtcontext"
+        }
+      }
+    },
+    "save_named_rule": {
+      "name": "Bewaar benoemde regel",
+      "description": "Maak of wijzig een volledige benoemde regel met de huidige revisie.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "rule_id": {
+          "name": "Regel-ID",
+          "description": "Regel-ID"
+        },
+        "name": {
+          "name": "Regelnaam",
+          "description": "Regelnaam"
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Ingeschakeld"
+        },
+        "events": {
+          "name": "Eventselectie",
+          "description": "Eventselectie"
+        },
+        "policy": {
+          "name": "Regelbeleid",
+          "description": "Regelbeleid"
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        }
+      }
+    },
+    "create_rule": {
+      "name": "Maak meldingsregel",
+      "description": "Maak een regel voor gekwalificeerde bronnen met expliciet gekozen beleid.",
+      "fields": {
+        "name": {
+          "name": "Regelnaam",
+          "description": "Regelnaam"
+        },
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "owner": {
+          "name": "Broneigenaar",
+          "description": "Broneigenaar"
+        },
+        "asset_id": {
+          "name": "Asset-ID",
+          "description": "Asset-ID"
+        },
+        "asset_ids": {
+          "name": "Asset-ID’s",
+          "description": "Asset-ID’s"
+        },
+        "event_id": {
+          "name": "Event-ID",
+          "description": "Event-ID"
+        },
+        "all_assets": {
+          "name": "Alle compatibele bronnen",
+          "description": "Alle compatibele bronnen"
+        },
+        "event_kind": {
+          "name": "Eventtype",
+          "description": "Eventtype"
+        },
+        "exclude": {
+          "name": "Uitgesloten bronnen",
+          "description": "Uitgesloten bronnen"
+        },
+        "severity": {
+          "name": "Prioriteit",
+          "description": "Prioriteit"
+        },
+        "endpoints": {
+          "name": "Bestemmingen",
+          "description": "Bestemmingen"
+        },
+        "destination_endpoint_id": {
+          "name": "Geselecteerde bestemming",
+          "description": "Geselecteerde bestemming"
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        },
+        "inherit_endpoints": {
+          "name": "Standaardbestemmingen overnemen",
+          "description": "Standaardbestemmingen overnemen"
+        },
+        "group_filters": {
+          "name": "Groepsfilters",
+          "description": "Groepsfilters"
+        },
+        "activation": {
+          "name": "Activatievoorwaarden",
+          "description": "Activatievoorwaarden"
+        },
+        "message_context": {
+          "name": "Berichtcontext",
+          "description": "Berichtcontext"
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Verwijder meldingsregel",
+      "description": "Verwijder een regel zonder bestaande incidenthistoriek te verwijderen.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "rule_id": {
+          "name": "Regel-ID",
+          "description": "Regel-ID"
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        }
+      }
+    },
+    "register_native_origin": {
+      "name": "Registreer native eventbron",
+      "description": "Registreer een native eventbron zonder een regel aan te maken.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "registry_id": {
+          "name": "Native registry-ID",
+          "description": "Native registry-ID"
+        },
+        "active_state": {
+          "name": "Actieve toestand",
+          "description": "Actieve toestand"
+        }
+      }
+    },
+    "create_native_rule": {
+      "name": "Maak native toestandsregel",
+      "description": "Maak een regel voor een exacte native registrybron en toestand.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "registry_id": {
+          "name": "Native registry-ID",
+          "description": "Native registry-ID"
+        },
+        "active_state": {
+          "name": "Actieve toestand",
+          "description": "Actieve toestand"
+        },
+        "severity": {
+          "name": "Prioriteit",
+          "description": "Prioriteit"
+        }
+      }
+    },
+    "set_endpoint_enabled": {
+      "name": "Autoriseer bestemming",
+      "description": "Controleer of wijzig toestemming voor één gekwalificeerde bestemming.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "endpoint_id": {
+          "name": "Bestemming",
+          "description": "Bestemming"
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Ingeschakeld"
+        },
+        "confirm_device_id": {
+          "name": "Bevestig exact apparaat",
+          "description": "Exacte apparaatidentiteit voor controle van toestemming."
+        },
+        "preview": {
+          "name": "Voorbeeld",
+          "description": "Controleer de voorgestelde wijziging zonder ze op te slaan."
+        },
+        "review": {
+          "name": "Gecontroleerde wijziging",
+          "description": "Eerder gecontroleerde exacte wijziging en brongegevens."
+        }
+      }
+    },
+    "retry_delivery": {
+      "name": "Probeer verzending opnieuw",
+      "description": "Probeer een toegestane mislukte verzending voor een exact bewaard incident opnieuw.",
+      "fields": {
+        "identity": {
+          "name": "Incidentidentiteit",
+          "description": "Exacte identiteit van eigenaar, asset, event en incident."
+        },
+        "endpoint_id": {
+          "name": "Bestemming",
+          "description": "Bestemming"
+        },
+        "expected_reminder_index": {
+          "name": "Verwachte herinneringsindex",
+          "description": "Verwachte herinneringsindex"
+        },
+        "scope_owner": {
+          "name": "Eigenaar van scope",
+          "description": "Eigenaar van scope"
+        },
+        "scope_asset_ids": {
+          "name": "Asset-ID’s binnen scope",
+          "description": "Asset-ID’s binnen scope"
+        }
+      }
+    },
+    "set_default_endpoints": {
+      "name": "Stel standaardbestemmingen in",
+      "description": "Wijzig de standaardbestemmingen zonder toestemming toe te kennen.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "endpoint_ids": {
+          "name": "Bestemmings-ID’s",
+          "description": "Bestemmings-ID’s"
+        }
+      }
+    },
+    "set_delivery_policy": {
+      "name": "Stel verzendbeleid in",
+      "description": "Controleer of wijzig het verzendprofiel of bestemmingsvoorkeuren.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Ingeschakeld"
+        },
+        "profile": {
+          "name": "Verzendprofiel",
+          "description": "Verzendprofiel"
+        },
+        "endpoint_id": {
+          "name": "Bestemming",
+          "description": "Bestemming"
+        },
+        "preferences": {
+          "name": "Bestemmingsvoorkeuren",
+          "description": "Bestemmingsvoorkeuren"
+        },
+        "preview": {
+          "name": "Voorbeeld",
+          "description": "Controleer de voorgestelde wijziging zonder ze op te slaan."
+        },
+        "review": {
+          "name": "Gecontroleerde wijziging",
+          "description": "Eerder gecontroleerde exacte wijziging en brongegevens."
+        }
+      }
+    },
+    "import_notification_snapshot": {
+      "name": "Importeer meldingssnapshot",
+      "description": "Bekijk of importeer gecontroleerde oude meldingsinstellingen en historiek.",
+      "fields": {
+        "snapshot": {
+          "name": "Meldingssnapshot",
+          "description": "Meldingssnapshot"
+        },
+        "expected_fingerprint": {
+          "name": "Verwachte vingerafdruk",
+          "description": "Verwachte vingerafdruk"
+        },
+        "confirm_source_stopped": {
+          "name": "Bevestig dat de oude bron gestopt is",
+          "description": "Bevestig dat de oude bron gestopt is om dubbele uitvoering te voorkomen."
+        }
+      }
+    },
+    "test_delivery": {
+      "name": "Test meldingsverzending",
+      "description": "Test één toegestane bestemming; verzending bewijst geen ontvangst.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        },
+        "endpoint_id": {
+          "name": "Bestemming",
+          "description": "Bestemming"
+        },
+        "severity": {
+          "name": "Prioriteit",
+          "description": "Prioriteit"
+        }
+      }
+    },
+    "test_inbox": {
+      "name": "Test meldingsinbox",
+      "description": "Registreer een expliciete inboxtest zonder incident of externe verzending.",
+      "fields": {
+        "expected_revision": {
+          "name": "Configuratierevisie",
+          "description": "Huidige configuratierevisie; een verouderde revisie wordt geweigerd."
+        }
+      }
+    }
   }
 }
